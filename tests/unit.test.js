@@ -8,12 +8,20 @@ const fs = require('fs');
 const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// Syntax check of EVERY inline script exactly as served. (The tests below strip the Orbita class, so a typo inside it would
+// otherwise slip through and only show up as a blank page in the browser.)
+{
+  const vm = require('vm');
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  scripts.forEach((code, i) => { try { new vm.Script(code, { filename: `inline-script-${i}.js` }); } catch (e) { console.error(`Syntax error in inline script ${i}: ${e.message}`); process.exit(1); } });
+  console.log(`ok   all ${scripts.length} inline scripts parse`);
+}
 let src = html.slice(html.indexOf("<script>\n    'use strict'") + '<script>\n'.length, html.lastIndexOf('</script>'));
 src = src.replace(/class Orbita \{[\s\S]*\n    \}\n\n    document\.addEventListener[\s\S]*$/, '');
 if (/class Orbita/.test(src)) throw new Error('Could not strip the Orbita class: the extraction pattern needs updating');
 src += `\nmodule.exports = { parsePhone, inferLocation, normalizePerson, contactKeys, fillMissing, rowToPerson, parseVCF,
   parseLocationText, applyInferredLocation, findDuplicateCandidates, mergeScore, csvSafe, esc, fold, SAMPLE_PEOPLE, threeWayMerge, mergeInto, sortPeople, daysSince, agoLabel, needsCatchUp, todayStr, CATCH_UP_DAYS, bloomLayout, bloomFit, BLOOM,
-  parseBirthday, nextBirthday, bdaySoon, birthdayLabel, birthdayInput, parseEmails, splitNames, circleTitle, haversineKm, geoPrecise, nearbyPeople, buildToday, fitWithin };`;
+  parseBirthday, nextBirthday, bdaySoon, birthdayLabel, birthdayInput, parseEmails, splitNames, circleTitle, haversineKm, geoPrecise, nearbyPeople, buildToday, fitWithin, scoreMatch };`;
 const sandbox = path.join(require('os').tmpdir(), `orbita_unit_${process.pid}.js`);
 fs.writeFileSync(sandbox, src.replace("'use strict';", "'use strict'; const document = { getElementById() { return null; } }; const location = { hostname: 'example.com', search: '' }; const localStorage = { getItem() { return null; } }; const L = { Map: { mergeOptions() {}, addInitHook() {} }, Handler: { extend: (o) => o }, DomEvent: {} };"));
 const m = require(sandbox);
@@ -375,6 +383,16 @@ eq('csv: last contacted column is read', m.normalizePerson(m.rowToPerson({ Name:
   eq('today: catch-ups, never-contacted first then most overdue; snoozed and untiered left out', t1.catchUp.map((x) => x.p.name), ['Never contacted', 'Overdue a lot', 'Overdue a little']);
   eq('snooze ends: a snoozed contact comes back after the date', m.needsCatchUp(person({ tier: 1, lastContacted: '2025-01-01', snoozedUntil: dt(3) }), new Date(2026, 9, 26)), true);
   eq('normalize: snooze and wished year are validated', [person({ snoozedUntil: '2026-11-01T00:00' }).snoozedUntil, person({ snoozedUntil: 'x' }).snoozedUntil, person({ wishedYear: '2026' }).wishedYear, person({ wishedYear: 'no' }).wishedYear], ['2026-11-01', null, 2026, null]);
+}
+
+// ---- command palette matching ----
+{ const s = m.scoreMatch;
+  eq('palette: exact beats prefix beats word-start beats inside', [s('ava', 'Ava'), s('ava', 'Ava Testperson'), s('test', 'Ava Testperson'), s('stpe', 'Ava Testperson')].every((v, i, a) => i === 0 || a[i - 1] > v), true);
+  eq('palette: accents and case do not matter', [s('jose', 'José Martínez') > 0, s('MARTIN', 'José Martínez') > 0], [true, true]);
+  eq('palette: several words in any order', s('martinez jose', 'José Martínez') > 0, true);
+  eq('palette: letters in order are a weak match, shorter than 3 letters are not', [s('jmz', 'José Martínez') > 0, s('jz', 'José Martínez')], [true, -1]);
+  eq('palette: no match, and an empty query matches everything', [s('zzz', 'Ava'), s('', 'Ava')], [-1, 0]);
+  eq('palette: matches inside an email address by its parts', s('example', 'ava@example.test') > 0, true);
 }
 
 console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');

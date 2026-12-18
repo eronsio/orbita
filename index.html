@@ -25,9 +25,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   
   <!-- External Libraries -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="anonymous">
   
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,8 +45,8 @@
       /* 30% - Secondary UI Colors */
       --secondary: #A19E9D;            /* Warm gray - borders, dividers */
       --text: #444143;                 /* Dark charcoal - primary text */
-      --text-light: #6B7280;           /* Medium gray - secondary text */
-      --text-muted: #6F7782;           /* Muted text (4.6:1 on white) */
+      --text-light: #5C6470;           /* Medium gray - secondary text (5.4:1 on the lightest surfaces) */
+      --text-muted: #5F6773;           /* Muted text (5.4:1 on light grey, 6:1 on white) */
       --border: #E5E7EB;               /* Light border */
       --border-light: #F3F4F6;         /* Very light border */
       
@@ -1025,7 +1025,7 @@
       border: 1px solid var(--border-light); border-radius: 20px; padding: 6px 14px;
       font-size: 12px; color: var(--text-light); box-shadow: 0 2px 10px var(--shadow);
     }
-    .status-pill .warn { color: var(--warning); font-weight: 600; }
+    .status-pill .warn { color: #8F5B00; font-weight: 600; } /* the amber was 2:1 on the pill; this is 5.4:1 */
     .toasts {
       position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3000;
       display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw;
@@ -1109,7 +1109,7 @@
     .tier-buttons { display: flex; gap: 6px; margin-bottom: 16px; }
     .tier-btn { flex: 1; font-size: 12px; font-family: inherit; padding: 7px 4px; border-radius: 8px; cursor: pointer; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-top: 3px solid var(--tier); }
     .tier-btn:hover { background: var(--bg-light); }
-    .tier-btn.active { background: var(--tier); color: #fff; border-color: var(--tier); font-weight: 600; }
+    .tier-btn.active { background: var(--tier); color: var(--tier-ink, #fff); border-color: var(--tier); font-weight: 600; }
 
     /* placement bar */
     .place-bar {
@@ -1323,7 +1323,7 @@
     :root[data-theme="dark"] .place-bar { background: #2b3038; border: 1px solid #454c56; }
     :root[data-theme="dark"] .cluster-bubble span { background: #3b4048; }
     :root[data-theme="dark"] .avatar-initials-large { background: #3b4048; color: var(--text); }
-    :root[data-theme="dark"] .tier-btn.active { color: #fff; }
+    :root[data-theme="dark"] .tier-btn.active { color: var(--tier-ink, #fff); }
     :root[data-theme="dark"] .due { background: #4a3b12; color: #f3d48a; }
     :root[data-theme="dark"] .acc-msg.error { color: #f0948b; }
     :root[data-theme="dark"] .acc-msg.info { color: #8fcbb9; }
@@ -1798,16 +1798,121 @@
       .view-pill { top: 68px; right: 12px; }
       .list-panel, .tg-panel, .more-panel { width: auto; max-width: none; }
     }
+
+    /* ===== Round 10: accessibility + resilience ===== */
+    /* badges: white on #c9736b was 3.4:1; this red is 5:1 */
+    .tg-badge, .tg-unread, .seg-count { background: #ae524a; }
+    :root[data-theme="dark"] .status-pill .warn { color: #fbbf24; }
+    .map-container { outline: none; }
+
+    /* a calm notice for "can't reach the server" and a retry state for lists that failed to load */
+    .tg-notice { margin: 0 14px 8px; padding: 8px 12px; border-radius: 10px; background: #f6e6c8; color: #5a3d00; font-size: 12.5px; line-height: 1.4; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tg-notice[hidden] { display: none; }
+    .tg-notice button { flex-shrink: 0; }
+    :root[data-theme="dark"] .tg-notice { background: #4a3b12; color: #f3d48a; }
+    .tg-error { padding: 28px 22px; text-align: center; color: var(--text-light); font-size: 13.5px; line-height: 1.55; }
+    .tg-error strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+    .tg-error .btn { margin-top: 12px; }
+
+    /* fingers, not cursors: every tap target at least ~40px */
+    @media (pointer: coarse) {
+      .chip, .chip-link, .tool-btn, .btn, .seg-btn, .add-chip { min-height: 40px; }
+      .chip { padding: 8px 14px; }
+      .add-chip { padding: 8px 12px; }
+      .tg-link { position: relative; }
+      .tg-link::after { content: ''; position: absolute; inset: -14px -8px; }
+      .tg-icon-btn, .icon-btn { min-width: 40px; min-height: 40px; }
+      .tg-thumb button { width: 26px; height: 26px; line-height: 26px; top: 0; right: 0; }
+      .leaflet-bar a { width: 40px !important; height: 40px !important; line-height: 40px !important; }
+      .today-primary .chip { padding: 8px 14px; }
+      .list-row, .cluster-row { min-height: 48px; }
+      .view-pill { min-height: 40px; }
+      .pill-link { position: relative; }
+      .pill-link::after { content: ''; position: absolute; inset: -14px -8px; }
+      .list-selects select, .tg-search input, .near-row input, .near-row select, .near-row .btn { min-height: 40px; }
+    }
+
+    .list-more { display: block; width: 100%; padding: 14px; border: none; background: transparent; color: var(--text-light); font: inherit; font-size: 13px; cursor: pointer; }
+    .list-more:hover { background: var(--bg-light); color: var(--text); }
+    .list-more span { color: var(--text-muted); }
+
+    /* ===== line icons: one consistent set instead of emoji (emoji look different on every device) ===== */
+    .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .chip .ico, .chip-link .ico, .btn .ico, .today-h .ico, .tg-chip .ico, .list-flag .ico { margin-right: 1px; }
+    .insight-icon .ico { width: 20px; height: 20px; }
+    h2 .ico, h3 .ico { color: var(--text-light); margin-right: 4px; }
+
+    /* ===== Round 11: palette, journal search, small refinements ===== */
+    .search-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 1px solid var(--border); background: var(--bg-light); color: var(--text-muted); border-radius: 6px; padding: 1px 6px; font: inherit; font-size: 11px; cursor: pointer; }
+    .search-kbd:hover { color: var(--text); background: var(--bg-dark); }
+    .search-container { position: relative; }
+    .search-input { padding-right: 52px; }
+    @media (pointer: coarse) { .search-kbd { display: none; } .search-input { padding-right: 12px; } }
+    kbd { font: inherit; font-size: 11px; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--bg-light); color: var(--text-light); margin: 0 2px; }
+    .palette { position: fixed; inset: 0; z-index: 3500; background: rgba(15, 17, 20, 0.45); display: flex; align-items: flex-start; justify-content: center; padding: 12vh 16px 16px; }
+    .palette[hidden] { display: none; }
+    .palette-box { width: min(620px, 100%); max-height: 70vh; display: flex; flex-direction: column; background: var(--bg-light); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); overflow: hidden; animation: dialogIn 0.14s ease-out; }
+    .palette-input { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border-light); color: var(--text-light); }
+    .palette-input .ico { width: 20px; height: 20px; }
+    .palette-input input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 17px; color: var(--text); }
+    .palette-list { overflow-y: auto; padding: 6px; min-height: 0; }
+    .palette-h { padding: 10px 10px 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .palette-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 10px; border: none; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+    .palette-item .ico { width: 18px; height: 18px; color: var(--text-light); }
+    .palette-item .pi-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .palette-item .pi-sub { color: var(--text-muted); font-size: 12.5px; margin-left: 8px; }
+    .palette-item .pi-key { color: var(--text-muted); font-size: 12px; }
+    .palette-item[aria-selected="true"] { background: var(--primary); }
+    .palette-empty { padding: 28px 16px; text-align: center; color: var(--text-muted); font-size: 14px; }
+    .palette-foot { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-muted); }
+    .palette-foot .grow { flex: 1; }
+    .shortcuts { padding: 10px 14px 14px; font-size: 13.5px; color: var(--text); }
+    .shortcuts div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-bottom: 1px solid var(--border-light); }
+    .shortcuts div span:first-child { color: var(--text-light); }
+    body.presenting .palette { display: none !important; }
+
+    /* journal: search row; rows with several flags wrap instead of squeezing the name; neutral count badge */
+    .tg-top { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1px solid var(--border-light); }
+    .tg-top .tg-scope { position: static; border-bottom: none; padding-bottom: 6px; }
+    .tg-search { padding: 0 14px 10px; }
+    .tg-search input { width: 100%; box-sizing: border-box; padding: 7px 10px; font: inherit; font-size: 13px; color: var(--text); background: var(--bg-light); border: 1px solid var(--border); border-radius: 9px; }
+    .tg-compose.drop { border-color: var(--accent); background: var(--primary); }
+    .list-row .list-flags { grid-row: 1 / span 2; grid-column: 2; align-self: center; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 150px; }
+    .list-row .list-flags .list-flag { grid-row: auto; grid-column: auto; align-self: auto; }
+    .seg-count { background: var(--border); color: var(--text); }
+    .pill-link { border: none; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+    .more-fields { margin: 4px 0 6px; border-top: 1px solid var(--border-light); padding-top: 10px; }
+    .more-fields summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--text); list-style: none; padding: 4px 0 10px; display: flex; align-items: center; gap: 8px; }
+    .more-fields summary::-webkit-details-marker { display: none; }
+    .more-fields summary::before { content: '›'; display: inline-block; transition: transform 0.15s ease; color: var(--text-light); font-size: 18px; line-height: 1; }
+    .more-fields[open] summary::before { transform: rotate(90deg); }
+    .more-fields summary span { font-weight: 400; color: var(--text-muted); font-size: 12.5px; }
+    .more-fields[open] summary span { display: none; }
+    .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; }
   </style>
   
   <!-- Scripts -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js" integrity="sha384-mFKkGiGvT5vo1fEyGCD3hshDdKmW3wzXW/x+fWriYJArD0R3gawT6lMvLboM22c0" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
+  <script>
+    // Orbita needs its map libraries. If they didn't arrive (offline on a first visit, or a content blocker), explain instead of showing a blank page.
+    if (typeof L === 'undefined' || typeof Papa === 'undefined' || typeof L.markerClusterGroup !== 'function' || typeof L.heatLayer !== 'function') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var box = document.createElement('div');
+        box.setAttribute('role', 'alert');
+        box.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f8f9fa;color:#444143;font:16px/1.5 system-ui,sans-serif;text-align:center';
+        box.innerHTML = '<div style="max-width:420px"><h1 style="font-size:22px;margin:0 0 8px">Orbita couldn\'t load its map</h1><p style="margin:0 0 18px;color:#5f6773">It needs a few files from the internet the first time you open it. Check your connection, or turn off any content blocker for this site, then try again.</p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border:0;border-radius:10px;background:#444143;color:#fff;cursor:pointer">Try again</button></div>';
+        document.body.appendChild(box);
+      });
+    }
+  </script>
 </head>
 
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cake" viewBox="0 0 24 24"><path d="M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M3 21h18"/><path d="M5 16.5c2 1.4 3 1.4 5 0s3-1.4 5 0 3 1.4 4 .4"/><path d="M12 12V9.5"/><path d="M12 7c-1-.9-1-2 0-3.2 1 1.2 1 2.3 0 3.2Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1Z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-4.9A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="m14.5 6.5 3 3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.7.2 4.5 2.4 4.5 5.8"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.2 4.5 4.8 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.7-2.9 1.7-3.9.2 1.2.8 1.9 1.5 2.2C10.3 7.2 11 4.8 12 2.5Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18H7Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-12"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3Z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8c-2.5 0-4-1-4-2.5S9.5 3 11 4s1 4 1 4Zm0 0c2.5 0 4-1 4-2.5S14.5 3 13 4s-1 4-1 4Z"/></symbol></defs></svg>
   <div class="app">
     <!-- Main navigation: a labelled rail on the left (a tab bar along the bottom on phones) -->
     <nav class="left-toolbar" aria-label="Main">
@@ -1843,6 +1948,7 @@
           <path d="m21 21-4.35-4.35"></path>
         </svg>
         <input type="text" id="searchInput" placeholder="Search contacts..." class="search-input" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults">
+        <button type="button" class="search-kbd" id="searchKbd" title="Open the command palette: find anyone, or run any command" aria-label="Open the command palette">⌘K</button>
         <div id="searchResults" class="search-results" role="listbox" hidden></div>
       </div>
     </div>
@@ -1851,7 +1957,7 @@
     <div class="floating-header-right">
       <button id="addContactBtn" class="header-button">+ Add Contact</button>
     </div>
-    <button id="heatBtn" class="view-pill" aria-pressed="false" title="Show where your people cluster, as a heatmap">🔥 Heatmap</button>
+    <button id="heatBtn" class="view-pill" aria-pressed="false" title="Show where your people cluster, as a heatmap"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg> Heatmap</button>
 
     <!-- "More": everything that isn't a place you visit every day, grouped by what it is for -->
     <div id="toolsPanel" class="tools-panel more-panel">
@@ -1868,6 +1974,7 @@
           <button id="loadJsonBtn" class="tool-btn">Restore backup</button>
           <button id="exportJsonBtn" class="tool-btn">Back up (JSON)</button>
           <button id="exportCsvBtn" class="tool-btn">Export CSV</button>
+          <button id="exportJournalBtn" class="tool-btn" title="Download your memories (and the ones shared with you) as a Markdown file">Export journal</button>
         </div>
       </div>
 
@@ -1903,9 +2010,9 @@
     </div>
 
     <!-- Map Container -->
-    <div class="map-container">
+    <main class="map-container" aria-label="Map of your people">
       <div id="map"></div>
-    </div>
+    </main>
   </div>
 
   <!-- Add Contact Modal -->
@@ -1913,65 +2020,64 @@
     <div class="dialog">
       <h2 id="contactModalTitle">Add New Contact</h2>
       <form id="addContactForm">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="contactName">Name *</label>
-            <input type="text" id="contactName" required>
-          </div>
-          <div class="form-group">
-            <label for="contactProfession">Profession</label>
-            <input type="text" id="contactProfession">
-          </div>
+        <div class="form-group">
+          <label for="contactName">Name *</label>
+          <input type="text" id="contactName" required autocomplete="off">
         </div>
-        
+
         <div class="form-row">
           <div class="form-group">
             <label for="contactEmail">Email</label>
-            <input type="email" id="contactEmail">
+            <input type="email" id="contactEmail" autocomplete="off" inputmode="email">
           </div>
           <div class="form-group">
             <label for="contactPhone">Phone</label>
-            <input type="tel" id="contactPhone">
+            <input type="tel" id="contactPhone" autocomplete="off">
           </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="contactLocation">Location</label>
-          <input type="text" id="contactLocation" placeholder="City, Country">
-        </div>
-        
-        <div class="form-group">
-          <label for="contactAddress">Address</label>
-          <textarea id="contactAddress" rows="2"></textarea>
-        </div>
-        
-        <div class="form-row">
-          <div class="form-group">
-            <label for="contactCompany">Company</label>
-            <input type="text" id="contactCompany">
-          </div>
-          <div class="form-group">
-            <label for="contactWebsite">Website</label>
-            <input type="url" id="contactWebsite" placeholder="https://">
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="contactBirthday">Birthday</label>
-          <input type="text" id="contactBirthday" placeholder="1990-05-21, or 05-21 if you don't know the year" autocomplete="off">
         </div>
 
         <div class="form-group">
-          <label for="contactTags">Tags</label>
-          <input type="text" id="contactTags" placeholder="Separate tags with commas">
+          <label for="contactLocation">Where do they live?</label>
+          <input type="text" id="contactLocation" placeholder="City, Country" autocomplete="off">
         </div>
-        
-        <div class="form-group">
-          <label for="contactNotes">Notes</label>
-          <textarea id="contactNotes" rows="3"></textarea>
-        </div>
-        
-        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+
+        <details class="more-fields" id="contactMore">
+          <summary>More details <span>profession, company, birthday, tags, notes…</span></summary>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contactProfession">Profession</label>
+              <input type="text" id="contactProfession" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="contactCompany">Company</label>
+              <input type="text" id="contactCompany" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contactWebsite">Website</label>
+              <input type="url" id="contactWebsite" placeholder="https://" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="contactBirthday">Birthday</label>
+              <input type="text" id="contactBirthday" placeholder="1990-05-21, or 05-21" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="contactAddress">Street address</label>
+            <textarea id="contactAddress" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="contactTags">Tags</label>
+            <input type="text" id="contactTags" placeholder="Separate tags with commas" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="contactNotes">Notes</label>
+            <textarea id="contactNotes" rows="3"></textarea>
+          </div>
+        </details>
+
+        <div class="dialog-actions">
           <button type="button" id="cancelAddContact" class="btn">Cancel</button>
           <button type="submit" id="contactSubmit" class="btn btn-primary">Add Contact</button>
         </div>
@@ -1999,10 +2105,10 @@
     <div id="everyonePane" class="everyone-pane">
     <div class="list-filters">
       <div class="chip-row" aria-label="Needs attention">
-        <button id="birthdayBtn" class="chip" aria-pressed="false" title="Birthdays in the next 30 days">🎂 Birthdays</button>
-        <button id="catchUpBtn" class="chip" aria-pressed="false" title="Tiered contacts you haven't been in touch with lately: Close friends 30 days, Friends 90, Acquaintances 180">🤝 Catch up</button>
-        <label class="chip chip-check" for="listNoLoc" title="Contacts that aren't on the map yet"><input type="checkbox" id="listNoLoc"> 📍 No pin<span id="noPinCount"></span></label>
-        <button id="nearChip" class="chip" aria-pressed="false" title="Who lives near a place, and how long since you spoke">🧭 Near…</button>
+        <button id="birthdayBtn" class="chip" aria-pressed="false" title="Birthdays in the next 30 days"><svg class="ico" aria-hidden="true"><use href="#i-cake"/></svg> Birthdays</button>
+        <button id="catchUpBtn" class="chip" aria-pressed="false" title="Tiered contacts you haven't been in touch with lately: Close friends 30 days, Friends 90, Acquaintances 180"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Catch up</button>
+        <label class="chip chip-check" for="listNoLoc" title="Contacts that aren't on the map yet"><input type="checkbox" id="listNoLoc"> <svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> No pin<span id="noPinCount"></span></label>
+        <button id="nearChip" class="chip" aria-pressed="false" title="Who lives near a place, and how long since you spoke"><svg class="ico" aria-hidden="true"><use href="#i-compass"/></svg> Near…</button>
       </div>
       <div class="near-row" id="nearRow" hidden>
         <input type="text" id="nearInput" placeholder="City or address…" autocomplete="off" aria-label="Near this place">
@@ -2011,7 +2117,7 @@
           <option value="100">100 km</option><option value="250">250 km</option><option value="500">500 km</option>
         </select>
         <button class="btn" id="nearGo" type="button">Find</button>
-        <button class="btn" id="nearMe" type="button" title="Use my current location">📍 Me</button>
+        <button class="btn" id="nearMe" type="button" title="Use my current location"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg> Me</button>
       </div>
       <div class="near-banner" id="nearBanner" hidden></div>
       <div class="chip-row" aria-label="Closeness">
@@ -2075,7 +2181,7 @@
           <li>Come back here and press <strong>Import Google Contacts</strong>.</li>
         </ol>
       </details>
-      <p class="welcome-privacy">🔒 Everything stays in this browser. Nothing is uploaded anywhere.</p>
+      <p class="welcome-privacy"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg> Everything stays in this browser. Nothing is uploaded anywhere.</p>
       <button class="link-btn" id="welcomeAccount" hidden>Already have an account? Sign in</button>
       <button class="link-btn" id="welcomeBackup">Restore from a backup (JSON)</button>
     </div>
@@ -2186,6 +2292,7 @@
         <button class="btn icon-btn" type="button" data-tg="close" aria-label="Close" title="Close">✕</button>
       </div>
     </div>
+    <div id="tgNotice" class="tg-notice" role="status" hidden></div>
     <div id="tgInvites" class="tg-invites" hidden></div>
     <div id="tgBody" class="tg-body"></div>
     <div id="tgComposer" class="tg-composer" hidden>
@@ -2255,6 +2362,13 @@
       </form>
     </div>
   </div>
+  <div id="palette" class="palette" role="dialog" aria-modal="true" aria-label="Command palette" hidden>
+    <div class="palette-box">
+      <div class="palette-input"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" placeholder="Find a person, or type a command…" autocomplete="off" spellcheck="false" aria-label="Find a person or run a command"><kbd>Esc</kbd></div>
+      <div id="paletteList" class="palette-list" role="listbox" aria-label="Results"></div>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span><span class="grow"></span><span><kbd>?</kbd> shortcuts</span></div>
+    </div>
+  </div>
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" hidden>
     <button class="lb-x" data-lb="close" aria-label="Close photo">×</button>
     <button class="lb-nav prev" data-lb="prev" aria-label="Previous photo">‹</button>
@@ -2268,23 +2382,23 @@
   <!-- Floating Action Button -->
   <button class="fab" id="fab" title="Add" aria-label="Add something new">＋</button>
   <div class="fab-menu" id="fabMenu" role="menu" hidden>
-    <button role="menuitem" data-fab="contact">👤 Add a contact</button>
-    <button role="menuitem" data-fab="memory">📖 Write a memory</button>
-    <button role="menuitem" data-fab="chat">💬 Start a chat</button>
+    <button role="menuitem" data-fab="contact"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg> Add a contact</button>
+    <button role="menuitem" data-fab="memory"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg> Write a memory</button>
+    <button role="menuitem" data-fab="chat"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg> Start a chat</button>
   </div>
 
   <!-- Analytics Modal -->
   <div id="analyticsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="analyticsTitle">
     <div class="dialog" style="max-width: 1000px; max-height: 90vh;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 id="analyticsTitle">📊 Network Analytics</h2>
+        <h2 id="analyticsTitle"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg> Network Analytics</h2>
         <button class="btn" id="closeAnalytics">Close</button>
       </div>
       
       <div class="analytics-grid">
         <!-- Tier Distribution -->
         <div class="analytics-card">
-          <h3>👥 Tier Distribution</h3>
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg> Tier Distribution</h3>
           <div id="tierChart" style="height: 200px; display: flex; align-items: center; justify-content: center;">
             <div class="hint">Loading...</div>
           </div>
@@ -2292,7 +2406,7 @@
         
         <!-- Geographic Distribution -->
         <div class="analytics-card">
-          <h3>🌍 Top Countries</h3>
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg> Top Countries</h3>
           <div id="countryChart" style="height: 200px; display: flex; align-items: center; justify-content: center;">
             <div class="hint">Loading...</div>
           </div>
@@ -2302,7 +2416,7 @@
       <div class="analytics-grid">
         <!-- Contact Growth -->
         <div class="analytics-card">
-          <h3>📈 Network Growth</h3>
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg> Network Growth</h3>
           <div id="growthChart" style="height: 200px; display: flex; align-items: center; justify-content: center;">
             <div class="hint">Loading...</div>
           </div>
@@ -2310,7 +2424,7 @@
         
         <!-- Tag Cloud -->
         <div class="analytics-card">
-          <h3>🏷️ Popular Tags</h3>
+          <h3><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg> Popular Tags</h3>
           <div id="tagCloud" style="height: 200px; overflow-y: auto;">
             <div class="hint">Loading...</div>
           </div>
@@ -2319,31 +2433,31 @@
       
       <!-- Insights Panel -->
       <div class="analytics-card">
-        <h3>💡 Smart Insights</h3>
+        <h3><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg> Smart Insights</h3>
         <div id="insightsPanel" class="insights-grid">
           <div class="insight-item">
-            <div class="insight-icon">🎯</div>
+            <div class="insight-icon"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></div>
             <div class="insight-content">
               <div class="insight-title">Network Focus</div>
               <div class="insight-value" id="networkFocus">Analyzing...</div>
             </div>
           </div>
           <div class="insight-item">
-            <div class="insight-icon">🌍</div>
+            <div class="insight-icon"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></div>
             <div class="insight-content">
               <div class="insight-title">Global Reach</div>
               <div class="insight-value" id="globalReach">Analyzing...</div>
             </div>
           </div>
           <div class="insight-item">
-            <div class="insight-icon">📍</div>
+            <div class="insight-icon"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></div>
             <div class="insight-content">
               <div class="insight-title">Map Coverage</div>
               <div class="insight-value" id="lastContact">Analyzing...</div>
             </div>
           </div>
           <div class="insight-item">
-            <div class="insight-icon">🎁</div>
+            <div class="insight-icon"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg></div>
             <div class="insight-content">
               <div class="insight-title">Opportunities</div>
               <div class="insight-value" id="opportunities">Analyzing...</div>
@@ -2367,6 +2481,7 @@
     // ---------------------------------------------------------------
     const STORAGE_KEY = 'orbita-contacts';
     const LAST_EXPORT_KEY = 'orbita-last-export';
+    const TIER_INK = { 1: '#2b1816', 2: '#1d2a2a', 3: '#1f2633' }; // text colour that reads on each tier colour
     const TIER_LABELS = { 1: 'Close Friends', 2: 'Friends', 3: 'Acquaintances' };
     const TIER_COLORS = { 1: '#c9736b', 2: '#6f9fa0', 3: '#8f9bb3' };
     // Locations that are inferred (not typed in / geocoded / hand-placed)
@@ -2404,6 +2519,8 @@
       { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
     const clean = (v) => (v == null ? '' : String(v)).trim();
+    // line icons (the sprite at the top of <body>); `currentColor`, so they follow the theme
+    const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const uid = () => 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const stripAccents = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -2843,7 +2960,7 @@
     const TOUR_STEPS = [
       { sel: null, title: 'Your people, on a map', text: 'Each pin is a contact. Pins that are close join into a numbered bubble: click one to fan out the people inside, or hover it to see them as a list. The map only zooms when you ask it to.' },
       { sel: '#searchInput', title: 'Find anyone', text: 'Search by name, company, tag or place. Press the / key anywhere to jump straight here.' },
-      { sel: '#navPeople', title: 'People', text: 'Everyone in a list. At the top, one tap shows who has a birthday coming (🎂), who needs a catch-up (🤝) or who is not on the map yet (📍), and you can filter by how close you are.' },
+      { sel: '#navPeople', title: 'People', text: 'Everyone in a list. At the top, one tap shows who has a birthday coming, who needs a catch-up or who is not on the map yet, and you can filter by how close you are.' },
       { sel: '#navJournal', title: 'Journal', text: 'Write a memory right at the top. Keep it private, or share it with friends: memories shared with you appear here too.', cloud: true },
       { sel: '#navChats', title: 'Chats', text: 'Chat one-to-one or in groups. Each chat also has its own shared journal. Invite people by email; they need an Orbita account.', cloud: true },
       { sel: '#navMore', title: 'More', text: 'Import and export, the heatmap, analytics, tidy-up tools, your account, the theme and help. You can replay this tour from here.' },
@@ -2900,6 +3017,23 @@
       if (c.kind === 'group') return c.name || 'Group';
       const other = (c.members || []).find((m) => m.user_id !== myId);
       return other ? other.name : (((c.pending || [])[0] || {}).email || 'New chat');
+    }
+
+    // ---- command palette: how well does `text` match what was typed? (-1 = not at all, higher = better) ----
+    function scoreMatch(q, text) {
+      const Q = fold(q).trim(); const T = fold(text || '');
+      if (!Q) return 0;
+      if (!T) return -1;
+      if (T === Q) return 100;
+      if (T.startsWith(Q)) return 90 - Math.min(20, T.length - Q.length);
+      const wordAt = T.split(/[\s@._-]+/).findIndex((w) => w.startsWith(Q));
+      if (wordAt >= 0) return 70 - Math.min(15, wordAt * 3);
+      const at = T.indexOf(Q);
+      if (at >= 0) return 50 - Math.min(20, at);
+      const words = Q.split(/\s+/);
+      if (words.length > 1 && words.every((w) => T.includes(w))) return 40;
+      let i = 0; for (const ch of T) if (ch === Q[i]) i++;
+      return i === Q.length && Q.length >= 3 ? 10 : -1; // letters in order ("jmz" finds "Jose Martinez")
     }
 
     // ---- near me / today / photos: pure helpers ----
@@ -3289,6 +3423,7 @@
           this.closeContactPanel();
         });
         this.map.on('movestart', () => this.hideClusterCard()); // the card is anchored to a spot on screen
+        this.map.on('moveend zoomend layeradd', () => this.labelMarkers());
         this.map.on('move', () => this.positionBloom()); // the fan stays pinned to its cluster while you pan
         this.map.on('zoomstart', () => this.closeBloom()); // a zoom changes what the clusters are, so the fan folds away
 
@@ -3300,6 +3435,23 @@
         window.addEventListener('resize', () => {
           setTimeout(() => { this.map.invalidateSize(); this.updateMinZoom(); }, 100);
         });
+      }
+
+      // Leaflet gives markers role=button and focus but no name. Give each pin the person's name and each bubble its count.
+      labelMarkers() {
+        clearTimeout(this.labelTimer);
+        this.labelTimer = setTimeout(() => {
+          if (!this.map) return;
+          const byId = new Map(this.people.map((p) => [p.id, p]));
+          this.map.getContainer().querySelectorAll('.leaflet-marker-icon').forEach((el) => {
+            const bubble = el.querySelector('.cluster-bubble');
+            if (bubble) { const n = bubble.textContent.trim(); el.setAttribute('aria-label', `${n} contacts close together. Press Enter to see who is in this group.`); el.setAttribute('role', 'button'); }
+          });
+          (this.markers || []).forEach((m) => {
+            const p = byId.get(m.options.pid);
+            if (m._icon && p) { m._icon.setAttribute('aria-label', `${p.name}${p.tier ? `, ${TIER_LABELS[p.tier]}` : ''}${APPROX_SOURCES.has(p.geoSource) ? ', approximate location' : ''}`); m._icon.setAttribute('role', 'button'); }
+          });
+        }, 90);
       }
 
       // Zoom out only as far as the map still fills the window (no blank borders), whatever the screen size
@@ -3323,6 +3475,8 @@
         click('importVcfBtn', () => $('vcfFileInput').click());
         click('loadJsonBtn', () => $('jsonFileInput').click());
         click('exportJsonBtn', () => this.exportToJSON());
+        click('exportJournalBtn', () => this.exportJournal());
+        $('statusPill').addEventListener('click', (e) => { if (e.target.closest('[data-act="backup"]')) this.exportToJSON(); });
         click('locateMissingBtn', () => this.locateMissing());
         click('fitAllBtn', () => this.fitToPins());
         click('addContactBtn', () => this.showAddContactModal());
@@ -3333,7 +3487,7 @@
         click('closeAnalytics', () => this.hideAnalytics());
         click('presentBtn', () => this.setPresenting(true));
         click('exitPresent', () => this.setPresenting(false));
-        document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.navTo(b.dataset.nav); }));
+        document.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this.navTo(b.dataset.nav, e.detail === 0); }));
         click('heatBtn', () => this.toggleHeatmap());
         click('welcomeImport', () => $('csvFileInput').click());
         click('welcomeAdd', () => this.showAddContactModal());
@@ -3374,9 +3528,22 @@
         click('feedbackBtn', () => this.openFeedback());
         $('togetherPanel').addEventListener('click', (e) => this.onTogetherClick(e));
         $('togetherPanel').addEventListener('input', (e) => this.onNoteInput(e));
+        // drop pictures on the write box, or paste one straight into it
+        const dropZone = (e) => e.target.closest && e.target.closest('.tg-compose');
+        $('togetherPanel').addEventListener('dragover', (e) => { const z = dropZone(e); if (z && [...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); z.classList.add('drop'); } });
+        $('togetherPanel').addEventListener('dragleave', (e) => { const z = dropZone(e); if (z && !z.contains(e.relatedTarget)) z.classList.remove('drop'); });
+        $('togetherPanel').addEventListener('drop', (e) => { const z = dropZone(e); if (!z) return; e.preventDefault(); z.classList.remove('drop'); const files = [...(e.dataTransfer?.files || [])].filter((f) => /^image\//.test(f.type)); if (files.length) { this.openNoteComposer(); this.addNotePhotos(files); } });
+        $('togetherPanel').addEventListener('paste', (e) => { if (e.target.id !== 'tgNote') return; const files = [...(e.clipboardData?.files || [])].filter((f) => /^image\//.test(f.type)); if (files.length) { e.preventDefault(); this.openNoteComposer(); this.addNotePhotos(files); } });
         $('togetherPanel').addEventListener('change', (e) => { if (e.target.id === 'tgPhotoInput') this.addNotePhotos(e.target.files); });
         $('togetherPanel').addEventListener('focusin', (e) => { if (e.target.id === 'tgNote') this.openNoteComposer(); });
         $('togetherPanel').addEventListener('keydown', (e) => { if (e.target.id === 'tgNote' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); this.saveNote(); } });
+        $('paletteInput').addEventListener('input', () => this.renderPalette());
+        $('paletteInput').addEventListener('keydown', (e) => this.onPaletteKey(e));
+        $('paletteList').addEventListener('click', (e) => { const el = e.target.closest('[data-i]'); if (el) this.runPaletteItem(+el.dataset.i); });
+        $('paletteList').addEventListener('mousemove', (e) => { const el = e.target.closest('[data-i]'); if (el && +el.dataset.i !== this.paletteIndex) this.setPaletteIndex(+el.dataset.i); });
+        $('palette').addEventListener('mousedown', (e) => { if (e.target.id === 'palette') this.closePalette(); });
+        click('searchKbd', () => this.openPalette());
+        if (!/Mac|iPhone|iPad/.test(navigator.platform || '')) $('searchKbd').textContent = 'Ctrl K';
         $('listTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ltab]'); if (b) this.setListTab(b.dataset.ltab, true); });
         $('todayPane').addEventListener('click', (e) => this.onTodayClick(e));
         click('nearChip', () => this.toggleNearRow());
@@ -3501,9 +3668,14 @@
       }
 
       onKeydown(e) {
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('palette').hidden) this.openPalette(); else this.closePalette(); return; }
+        if (!$('palette').hidden) { if (e.key === 'Escape') { e.preventDefault(); this.closePalette(); } return; }
         if (e.key === 'Tab') { this.trapTab(e); return; }
         const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
         if (e.key === '/' && !typing) { e.preventDefault(); $('searchInput').focus(); return; }
+        const calm = !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('.modal.open') && $('lightbox').hidden;
+        if (calm && e.key === '?') { e.preventDefault(); this.showPaletteHelp(); return; }
+        if (calm && /^[1-5]$/.test(e.key)) { const b = document.querySelector(`[data-nav="${['map', 'people', 'journal', 'chats', 'more'][+e.key - 1]}"]`); if (b && !b.hidden) { e.preventDefault(); this.navTo(b.dataset.nav, true); } return; }
         if (!$('lightbox').hidden) {
           if (e.key === 'Escape') { this.closeLightbox(); e.preventDefault(); return; }
           if (e.key === 'ArrowLeft') { this.stepLightbox(-1); return; }
@@ -3522,10 +3694,10 @@
         if ($('feedbackModal').classList.contains('open')) { this.closeModal('feedbackModal'); return; }
         for (const id of ['entryModal', 'newCircleModal', 'circleModal']) { if ($(id).classList.contains('open')) { this.closeModal(id); return; } }
         if ($('contactPanel').style.display === 'flex') { this.closeContactPanel(); return; }
-        if (this.tgOpen) { this.tgToggle(false); return; }
-        if ($('toolsPanel').classList.contains('open')) { this.closeToolsPanel(); return; }
+        if (this.tgOpen) { const d = this.currentNav(); this.tgToggle(false); this.returnFocus(d); return; }
+        if ($('toolsPanel').classList.contains('open')) { this.closeToolsPanel(); this.returnFocus('more'); return; }
         if (this.selectMode) { this.setSelectMode(false); return; }
-        if (this.listOpen) this.toggleList(false);
+        if (this.listOpen) { this.toggleList(false); this.returnFocus('people'); }
       }
 
       // ---------------- modal focus handling ----------------
@@ -3608,7 +3780,7 @@
         document.body.classList.toggle('list-open', !!this.listOpen);
       }
 
-      navTo(dest) {
+      navTo(dest, viaKeyboard = false) {
         $('fabMenu').hidden = true;
         if (dest !== 'map' && dest === this.currentNav()) dest = 'map';
         if (dest === 'map') {
@@ -3619,7 +3791,19 @@
         else if (dest === 'journal' || dest === 'chats') this.showTogether(dest);
         else if (dest === 'more') this.toggleToolsPanel();
         this.renderNav();
+        if (viaKeyboard && dest !== 'map') this.focusPanel(dest);
       }
+
+      // a keyboard user who opens a panel lands in it (mouse users keep their pointer, and no focus ring flashes)
+      focusPanel(dest) {
+        setTimeout(() => {
+          const target = { people: '#listTabs .seg-btn.active', journal: '#tgNote', chats: '#tgBody [data-tg="new"], #tgBody .tg-row', more: '#toolsPanel button:not([hidden])' }[dest];
+          const el = target && document.querySelector(target); if (el && el.offsetParent !== null) el.focus({ preventScroll: true });
+        }, 120);
+      }
+
+      // Esc closed a panel: put focus back on its navigation button so the keyboard doesn't lose its place
+      returnFocus(dest) { const b = document.querySelector(`[data-nav="${dest}"]`); if (b) b.focus({ preventScroll: true }); }
 
       showTogether(view) {
         this.tg.view = view; this.tg.chat = null;
@@ -3656,6 +3840,104 @@
         this.renderNav();
       }
 
+      // ---------------- command palette (Cmd/Ctrl+K) ----------------
+      paletteActions() {
+        const cloud = this.cloudEnabled(); const signed = this.tgSignedIn();
+        const A = (label, icon, run, keys = '', key = '') => ({ label, icon, run, keys, key });
+        return [
+          A('Go to the map', 'pin', () => this.navTo('map'), 'home', '1'),
+          A('Go to People', 'users', () => { if (this.currentNav() !== 'people') this.navTo('people'); }, 'contacts list', '2'),
+          cloud && A('Go to Journal', 'book', () => { if (this.currentNav() !== 'journal') this.navTo('journal'); }, 'memories diary', '3'),
+          cloud && A('Go to Chats', 'chat', () => { if (this.currentNav() !== 'chats') this.navTo('chats'); }, 'messages', '4'),
+          A('Open More', 'more', () => { if (this.currentNav() !== 'more') this.navTo('more'); }, 'settings menu', '5'),
+          A('Add a contact', 'user', () => this.showAddContactModal(), 'new person create'),
+          signed && A('Write a memory', 'pencil', () => { this.showTogether('journal'); this.openNoteComposer(); setTimeout(() => $('tgNote') && $('tgNote').focus(), 150); }, 'journal note diary new'),
+          signed && A('Start a chat', 'chat', () => { this.showTogether('chats'); this.openNewCircle('direct'); }, 'message new conversation group'),
+          A("Who is near me?", 'compass', () => this.openNear(), 'nearby distance location city'),
+          A('Show today: birthdays and catch-ups', 'clock', () => { if (!this.listOpen) this.navTo('people'); this.setListTab('today', true); }, 'due overdue reminders'),
+          A('Toggle the heatmap', 'flame', () => this.toggleHeatmap(), 'density map'),
+          A('Switch theme (light, dark, auto)', 'spark', () => this.applyTheme({ auto: 'light', light: 'dark', dark: 'auto' }[this.theme] || 'auto', true), 'dark mode light appearance'),
+          A('Fit the map to all pins', 'pin', () => this.fitToPins(), 'zoom everything'),
+          A('Import contacts from CSV', 'mail', () => $('csvFileInput').click(), 'google contacts upload'),
+          A('Back up my contacts (JSON)', 'check', () => this.exportToJSON(), 'download save export'),
+          A('Export contacts as CSV', 'check', () => this.exportToCSV(), 'download spreadsheet'),
+          signed && A('Export my journal (Markdown)', 'book', () => this.exportJournal(), 'download memories'),
+          A('Find duplicate contacts', 'users', () => $('dupBtn').click(), 'merge clean'),
+          A('Place contacts that have no pin', 'pin', () => $('placeQueueBtn').click(), 'unpinned locate'),
+          A('Show analytics', 'bars', () => this.showAnalytics(), 'stats insights charts'),
+          A('Present (hide the interface)', 'search', () => this.setPresenting(true), 'full screen demo'),
+          A('Take the tour', 'spark', () => this.startTour(), 'help guide'),
+          A('Keyboard shortcuts', 'search', () => this.showPaletteHelp(), 'keys help ?', '?'),
+          cloud && A(signed ? 'Account and sync' : 'Sign in or create an account', 'cloud', () => this.openAccount(), 'login logout profile name'),
+        ].filter(Boolean);
+      }
+
+      openPalette() {
+        if (!$('palette').hidden) return;
+        this.paletteReturn = document.activeElement;
+        $('palette').hidden = false;
+        $('paletteInput').value = '';
+        this.renderPalette();
+        $('paletteInput').focus();
+      }
+
+      closePalette(restore = true) {
+        $('palette').hidden = true;
+        if (restore && this.paletteReturn && this.paletteReturn.focus && document.contains(this.paletteReturn)) this.paletteReturn.focus({ preventScroll: true });
+        this.paletteReturn = null;
+      }
+
+      renderPalette() {
+        const q = $('paletteInput').value.trim(); const items = [];
+        this.paletteHelp = false;
+        const acts = this.paletteActions().map((a) => ({ a, s: q ? Math.max(scoreMatch(q, a.label), scoreMatch(q, a.keys) - 15) : 1 })).filter((x) => x.s >= 0).sort((x, y) => y.s - x.s);
+        const people = !q ? [] : this.people.map((p) => {
+          const s = Math.max(scoreMatch(q, p.name), scoreMatch(q, p.company) - 10, scoreMatch(q, p.email) - 10, scoreMatch(q, (p.tags || []).join(' ')) - 20, scoreMatch(q, [p.city, p.country].filter(Boolean).join(' ')) - 25, scoreMatch(q, p.notes) - 35);
+          return { p, s };
+        }).filter((x) => x.s >= 0).sort((x, y) => y.s - x.s || x.p.name.localeCompare(y.p.name)).slice(0, 8);
+        if (people.length) items.push({ h: 'People' }, ...people.map(({ p }) => ({ person: p })));
+        const shownActs = (q ? acts.slice(0, 7) : acts.slice(0, 12)).map((x) => x.a);
+        if (shownActs.length) items.push({ h: q ? 'Commands' : 'Do something' }, ...shownActs.map((a) => ({ act: a })));
+        this.paletteItems = items.filter((i) => !i.h);
+        this.paletteIndex = 0;
+        let n = 0;
+        $('paletteList').innerHTML = items.length ? items.map((it) => {
+          if (it.h) return `<div class="palette-h" role="presentation">${esc(it.h)}</div>`;
+          const id = `pal-${n++}`;
+          if (it.person) { const p = it.person; return `<button class="palette-item" role="option" id="${id}" data-i="${n - 1}" aria-selected="false">${ico('user')}<span class="pi-main">${esc(p.name)}<span class="pi-sub">${esc([p.company, p.country].filter(Boolean).join(' · '))}</span></span></button>`; }
+          return `<button class="palette-item" role="option" id="${id}" data-i="${n - 1}" aria-selected="false">${ico(it.act.icon)}<span class="pi-main">${esc(it.act.label)}</span>${it.act.key ? `<span class="pi-key"><kbd>${esc(it.act.key)}</kbd></span>` : ''}</button>`;
+        }).join('') : `<div class="palette-empty">Nothing matches “${esc(q)}”.</div>`;
+        this.setPaletteIndex(0);
+      }
+
+      setPaletteIndex(i) {
+        const n = this.paletteItems.length; if (!n) return;
+        this.paletteIndex = (i + n) % n;
+        $('paletteList').querySelectorAll('.palette-item').forEach((el) => el.setAttribute('aria-selected', String(+el.dataset.i === this.paletteIndex)));
+        const el = $('paletteList').querySelector(`[data-i="${this.paletteIndex}"]`);
+        if (el) { el.scrollIntoView({ block: 'nearest' }); $('paletteInput').setAttribute('aria-activedescendant', el.id); }
+      }
+
+      runPaletteItem(i) {
+        const it = this.paletteItems[i]; if (!it) return;
+        this.closePalette(false);
+        if (it.person) this.openContact(it.person); else it.act.run();
+      }
+
+      showPaletteHelp() {
+        if ($('palette').hidden) this.openPalette();
+        this.paletteHelp = true; this.paletteItems = [];
+        const rows = [['Open this palette', '⌘K  or  Ctrl K'], ['Search contacts', '/'], ['Map · People · Journal · Chats · More', '1 · 2 · 3 · 4 · 5'], ['Close whatever is open', 'Esc'], ['Move through results', '↑  ↓'], ['This list', '?']];
+        $('paletteList').innerHTML = `<div class="shortcuts">${rows.map(([a, b]) => `<div><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}</div>`;
+      }
+
+      onPaletteKey(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.setPaletteIndex(this.paletteIndex + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); this.setPaletteIndex(this.paletteIndex - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); this.runPaletteItem(this.paletteIndex); }
+        else if (e.key === 'Tab') e.preventDefault(); // keep focus in the box
+      }
+
       // ---------------- People: Today / Everyone ----------------
       todayCounts() {
         const d = buildToday(this.people);
@@ -3672,7 +3954,7 @@
         $('listSelectBtn').hidden = today;
         document.querySelectorAll('#listTabs .seg-btn').forEach((b) => { b.classList.toggle('active', b.dataset.ltab === this.listTab); b.setAttribute('aria-selected', String(b.dataset.ltab === this.listTab)); });
         const n = this.todayCounts().total;
-        $('todayCount').textContent = n ? String(n) : '';
+        $('todayCount').textContent = n ? (n > 9 ? '9+' : String(n)) : '';
       }
 
       setListTab(tab, remember = false) {
@@ -3690,20 +3972,20 @@
         let html = '';
         if (d.unread || d.invites) {
           const bits = [d.unread ? `${d.unread} unread message${d.unread === 1 ? '' : 's'}` : '', d.invites ? `${d.invites} invitation${d.invites === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
-          html += `<div class="today-note"><span>💬 ${esc(bits)}</span><button class="chip done" data-t="messages">Open chats</button></div>`;
+          html += `<div class="today-note"><span>${ico('chat')} ${esc(bits)}</span><button class="chip done" data-t="messages">Open chats</button></div>`;
         }
         if (d.birthdays.length) {
-          html += '<div class="today-h"><span>🎂 Birthdays</span></div>' + d.birthdays.map(({ p, n }) =>
-            row(p, `${prettyBirthday(p.birthday)}${n.age ? ` · turns ${n.age}` : ''} · ${birthdayLabel(n.days)}`, '<button class="chip done" data-t="wished" title="Mark the birthday as done and log contact">✓ Done</button>', chatBtn(p))).join('');
+          html += `<div class="today-h"><span>${ico('cake')} Birthdays</span></div>` + d.birthdays.map(({ p, n }) =>
+            row(p, `${prettyBirthday(p.birthday)}${n.age ? ` · turns ${n.age}` : ''} · ${birthdayLabel(n.days)}`, '<button class="chip done" data-t="wished" title="Mark the birthday as done and log contact">' + ico('check') + ' Done</button>', chatBtn(p))).join('');
         }
         if (d.catchUp.length) {
           const shown = d.catchUp.slice(0, 8);
-          html += `<div class="today-h"><span>🤝 Catch up</span>${d.catchUp.length > shown.length ? `<button class="tg-link" data-t="all-catchup">See all ${d.catchUp.length}</button>` : ''}</div>` + shown.map(({ p, days }) =>
-            row(p, days === null ? 'Never contacted' : `Last contact ${agoLabel(days)}`, '<button class="chip done" data-t="done" title="Log that you were in touch today">✓ Contacted</button>', `${chatBtn(p)}<button class="tg-link" data-t="later" title="Hide for a week">Later</button>`)).join('');
+          html += `<div class="today-h"><span>${ico('clock')} Catch up</span>${d.catchUp.length > shown.length ? `<button class="tg-link" data-t="all-catchup">See all ${d.catchUp.length}</button>` : ''}</div>` + shown.map(({ p, days }) =>
+            row(p, days === null ? 'Never contacted' : `Last contact ${agoLabel(days)}`, '<button class="chip done" data-t="done" title="Log that you were in touch today">' + ico('check') + ' Contacted</button>', `${chatBtn(p)}<button class="tg-link" data-t="later" title="Hide for a week">Later</button>`)).join('');
         }
-        if (!d.total) html += '<div class="today-empty"><strong>You\'re all caught up 🎉</strong>No birthdays this week and nobody overdue.<br>Tier your closest people in Everyone and they will show up here when it is time to get in touch.</div>';
+        if (!d.total) html += '<div class="today-empty"><strong>' + ico('spark') + ' You\'re all caught up</strong>No birthdays this week and nobody overdue.<br>Tier your closest people in Everyone and they will show up here when it is time to get in touch.</div>';
         const unpinned = this.people.filter((p) => !hasCoords(p)).length;
-        html += '<div class="today-foot"><button class="chip" data-t="near">🧭 Who is near me?</button>' + (unpinned ? `<button class="chip" data-t="unpinned">📍 Place ${unpinned} unpinned</button>` : '') + '</div>';
+        html += '<div class="today-foot"><button class="chip" data-t="near">' + ico('compass') + ' Who is near me?</button>' + (unpinned ? `<button class="chip" data-t="unpinned">${ico('pin')} Place ${unpinned} unpinned</button>` : '') + '</div>';
         $('listCount').textContent = d.total ? `${d.total} thing${d.total === 1 ? '' : 's'} to do` : 'Nothing due';
         const keep = box.scrollTop;
         box.innerHTML = html;
@@ -3792,7 +4074,7 @@
         const n = this.near; const banner = $('nearBanner');
         $('nearChip').classList.toggle('active', !!n);
         $('nearChip').setAttribute('aria-pressed', String(!!n));
-        $('nearChip').textContent = n ? `🧭 ${n.label === 'your location' ? 'Near me' : `Near ${n.label}`}` : '🧭 Near…';
+        $('nearChip').innerHTML = `${ico('compass')} ${n ? esc(n.label === 'your location' ? 'Near me' : `Near ${n.label}`) : 'Near…'}`;
         banner.hidden = !n;
         if (!n) return;
         const found = this.visiblePeople.filter((p) => hasCoords(p)).length;
@@ -3845,7 +4127,7 @@
       renderNotePhotos() {
         const row = $('tgPhotoRow'); if (!row) return;
         const d = this.tg.draft;
-        row.innerHTML = this.thumbsHtml(d.photos) + (d.photos.length < 6 ? '<button type="button" class="chip" data-tg="add-photo">📷 Add photos</button>' : '');
+        row.innerHTML = this.thumbsHtml(d.photos) + (d.photos.length < 6 ? `<button type="button" class="chip" data-tg="add-photo">${ico('camera')} Add photos</button>` : '');
       }
 
       async addNotePhotos(files) {
@@ -3861,7 +4143,7 @@
         for (let i = 0; i < photos.length; i++) {
           if (toast) toast.update(`Uploading photo ${i + 1} of ${photos.length}…`);
           try { await this.rpc('orbita_add_photo', { p_entry: entryId, p_thumb: photos[i].thumb, p_data: photos[i].data, p_w: photos[i].w, p_h: photos[i].h }); }
-          catch (e) { failed++; this.showNotification(`A photo didn't upload: ${e.message}`, { duration: 6000 }); }
+          catch (e) { failed++; this.showNotification(`A photo didn't upload. ${this.humanError(e)}`, { duration: 6000 }); }
         }
         if (toast) toast.close();
         return failed;
@@ -3950,7 +4232,7 @@
         const kept = s.existing.filter((p) => !s.removed.has(p.id));
         const old = kept.map((p) => `<span class="tg-thumb"><img alt="" data-photo="${esc(p.id)}" src="${esc(this.photoCache.get(p.id)?.thumb || '')}">${x.replace('%K', 'remove-old').replace('%A', `data-id="${esc(p.id)}"`)}</span>`).join('');
         const added = s.added.map((p, i) => `<span class="tg-thumb"><img alt="" src="${esc(p.thumb)}">${x.replace('%K', 'remove-new').replace('%A', `data-i="${i}"`)}</span>`).join('');
-        $('enPhotos').innerHTML = old + added + (kept.length + s.added.length < 6 ? '<button type="button" class="chip" data-ph="add">📷 Add photos</button>' : '');
+        $('enPhotos').innerHTML = old + added + (kept.length + s.added.length < 6 ? `<button type="button" class="chip" data-ph="add">${ico('camera')} Add photos</button>` : '');
         this.tgLoadEditThumbs();
       }
 
@@ -3988,6 +4270,15 @@
         return { available: null, me: null, circles: [], invites: [], view: 'journal', scope: null, person: null, entries: null, chat: null, messages: [], sending: false, draft: this.tgBlankDraft() };
       }
 
+      // What a person should read when something couldn't be reached or saved (never raw server text for network problems)
+      humanError(e) {
+        const m = String((e && e.message) || '');
+        if (e instanceof TypeError || /failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Can't reach Orbita's server right now. Check your connection and try again.";
+        if (e && e.status >= 500) return "Orbita's server had a problem. Please try again in a moment.";
+        if (e && (e.status === 401 || /jwt expired/i.test(m))) return 'Your session ended. Please sign in again.';
+        return m || 'Something went wrong. Please try again.';
+      }
+
       tgSignedIn() { return this.cloudEnabled() && !!this.session; }
 
       async rpc(name, args = {}) {
@@ -4022,7 +4313,7 @@
           await this.tgRefresh({ quiet: true });
           this.tg.entries = null;
           this.showNotification('Name saved');
-        } catch (e) { this.showNotification(e.message); }
+        } catch (e) { this.showNotification(this.humanError(e)); }
       }
 
       async tgRefresh({ quiet = false } = {}) {
@@ -4030,11 +4321,12 @@
         this.tgRefreshing = true;
         try {
           const [me, circles, invites] = await Promise.all([this.rpc('orbita_me'), this.rpc('orbita_my_circles'), this.rpc('orbita_my_invites')]);
-          this.tg.available = true; this.tg.me = me; this.tg.circles = circles || []; this.tg.invites = invites || [];
+          this.tg.available = true; this.tg.me = me; this.tg.circles = circles || []; this.tg.invites = invites || []; this.tg.netError = null;
         } catch (e) {
           if (e.status === 404 || /could not find the function|schema cache/i.test(e.message || '')) this.tg.available = false;
-          else if (!quiet) this.showNotification(`Couldn't load chats: ${e.message}`);
+          else { this.tg.netError = this.humanError(e); if (!quiet) this.showNotification(`Couldn't load chats. ${this.tg.netError}`); }
         } finally { this.tgRefreshing = false; }
+        this.tgRenderNotice();
         this.tgBadge();
         if (this.tgOpen) {
           this.tgRenderInvites();
@@ -4071,9 +4363,17 @@
         const c = t.view === 'chat' ? t.circles.find((x) => x.id === t.chat) : null;
         $('tgTitle').textContent = t.view === 'journal' ? 'Journal' : 'Chats';
         this.renderNav();
+        this.tgRenderNotice();
         this.tgRenderInvites();
         this.tgRenderBody();
         if (c) setTimeout(() => $('tgInput').focus(), 50);
+      }
+
+      // a slim banner when the last attempt to reach the server failed; what is shown is the last thing that loaded
+      tgRenderNotice() {
+        const box = $('tgNotice'); const msg = this.tgSignedIn() && this.tg.available !== false ? this.tg.netError : null;
+        box.hidden = !msg;
+        box.innerHTML = msg ? `<span>${esc(msg)} Showing what was loaded earlier.</span><button class="tg-link" data-tg="retry">Retry</button>` : '';
       }
 
       tgRenderInvites() {
@@ -4112,31 +4412,31 @@
       }
 
       tgShareHint(set) {
-        if (!set.size) return '🔒 Only you can see this';
+        if (!set.size) return `${ico('lock')} Only you can see this`;
         const me = this.tg.me && this.tg.me.user_id;
         const names = this.tg.circles.filter((c) => set.has(c.id)).map((c) => circleTitle(c, me));
-        return `👥 Shared with ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` +${names.length - 2}` : ''}`;
+        return `${ico('users')} Shared with ${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}`;
       }
 
       tgJournalHtml() {
         const t = this.tg; const me = t.me && t.me.user_id; const d = t.draft;
-        const scopes = [['', 'Everything'], ['private', '🔒 Only me']].concat(t.circles.map((c) => [c.id, `${c.kind === 'direct' ? '💬' : '👥'} ${circleTitle(c, me)}`]));
-        const pills = scopes.map(([id, label]) => `<button class="chip${(t.scope || '') === id ? ' active' : ''}" data-tg="scope" data-id="${esc(id)}">${esc(label)}</button>`).join('');
+        const scopes = [['', 'Everything'], ['private', `${ico('lock')} Only me`]].concat(t.circles.map((c) => [c.id, `${ico(c.kind === 'direct' ? 'chat' : 'users')} ${esc(circleTitle(c, me))}`]));
+        const pills = scopes.map(([id, label]) => `<button class="chip${(t.scope || '') === id ? ' active' : ''}" data-tg="scope" data-id="${esc(id)}">${label}</button>`).join('');
         const person = t.person ? `<div class="tg-filter">Memories with <strong>${esc(t.person)}</strong> · <button class="tg-link" data-tg="clear-person">show all</button></div>` : '';
         const set = this.tgShareSet();
         const share = t.circles.length
           ? `<div class="tg-share"><span>Share with</span>${t.circles.map((c) => `<button type="button" class="chip${set.has(c.id) ? ' active' : ''}" data-tg="cshare" data-id="${esc(c.id)}">${esc(circleTitle(c, me))}</button>`).join('')}</div>`
           : '<div class="tg-share"><span>Start a group in Chats to share memories with friends.</span></div>';
-        return `<div class="tg-scope" role="group" aria-label="Which memories to show">${pills}</div>${person}
+        return `<div class="tg-top"><div class="tg-scope" role="group" aria-label="Which memories to show">${pills}</div><div class="tg-search"><input type="search" id="tgSearch" value="${esc(t.q || '')}" placeholder="Search memories" aria-label="Search memories" autocomplete="off"></div></div>${person}
           <div class="tg-compose">
             <textarea id="tgNote" rows="${d.open ? 4 : 2}" maxlength="20000" placeholder="Write a memory…" aria-label="Write a memory">${esc(d.text)}</textarea>
             <div class="tg-compose-more" id="tgNoteMore"${d.open ? '' : ' hidden'}>
               <div class="tg-compose-row"><input type="date" id="tgNoteDate" value="${esc(d.date || todayStr())}" max="${todayStr()}" aria-label="When it happened"><input type="text" id="tgNotePlace" value="${esc(d.place)}" maxlength="120" placeholder="Where?" aria-label="Where"></div>
               <input type="text" id="tgNotePeople" value="${esc(d.people)}" placeholder="Who was there? (names, separated by commas)" aria-label="Who was there">
-              <div class="tg-photo-row" id="tgPhotoRow">${this.thumbsHtml(d.photos)}${d.photos.length < 6 ? '<button type="button" class="chip" data-tg="add-photo">📷 Add photos</button>' : ''}</div>
+              <div class="tg-photo-row" id="tgPhotoRow">${this.thumbsHtml(d.photos)}${d.photos.length < 6 ? `<button type="button" class="chip" data-tg="add-photo">${ico('camera')} Add photos</button>` : ''}</div>
               <input type="file" id="tgPhotoInput" accept="image/*" multiple hidden>
               ${share}
-              <div class="tg-compose-actions"><span class="tg-hint" id="tgNoteHint">${esc(this.tgShareHint(set))}</span><button class="btn btn-primary" type="button" data-tg="note-save">Save memory</button></div>
+              <div class="tg-compose-actions"><span class="tg-hint" id="tgNoteHint">${this.tgShareHint(set)}</span><button class="btn btn-primary" type="button" data-tg="note-save">Save memory</button></div>
             </div>
           </div>
           <div class="tg-list" id="tgList"></div>`;
@@ -4155,6 +4455,7 @@
         else if (id === 'tgNoteDate') d.date = e.target.value;
         else if (id === 'tgNotePlace') d.place = e.target.value;
         else if (id === 'tgNotePeople') d.people = e.target.value;
+        else if (id === 'tgSearch') { this.tg.q = e.target.value; this.tgRenderEntries(); }
       }
 
       toggleNoteShare(id) {
@@ -4162,7 +4463,7 @@
         if (set.has(id)) set.delete(id); else set.add(id);
         t.draft.circles = [...set];
         document.querySelectorAll('#tgNoteMore [data-tg="cshare"]').forEach((b) => b.classList.toggle('active', set.has(b.dataset.id)));
-        $('tgNoteHint').textContent = this.tgShareHint(set);
+        $('tgNoteHint').innerHTML = this.tgShareHint(set);
       }
 
       async saveNote() {
@@ -4179,20 +4480,25 @@
           this.showNotification(failed ? 'Memory saved, but some photos did not upload. Edit it to add them again.' : 'Memory saved');
           t.entries = null;
           this.tgRenderBody();
-        } catch (e) { this.showNotification(e.message); } finally { if (btn) btn.disabled = false; }
+        } catch (e) { this.showNotification(this.humanError(e)); } finally { if (btn) btn.disabled = false; }
       }
 
       // the list part only, so reloading it never disturbs what you are typing above
       tgRenderEntries() {
         const t = this.tg; const box = $('tgList'); if (!box) return;
         if (t.entries === null) { box.innerHTML = '<div class="tg-empty">Loading…</div>'; return; }
-        const rows = t.scope === 'private' ? t.entries.filter((e) => e.mine && !(e.circles || []).length) : t.entries;
+        let rows = t.scope === 'private' ? t.entries.filter((e) => e.mine && !(e.circles || []).length) : t.entries;
+        const q = fold(t.q || '').trim();
+        if (q) rows = rows.filter((e) => { const hay = fold([e.title, e.body, e.place, (e.people || []).join(' '), e.author_name].filter(Boolean).join(' ')); return q.split(/\s+/).every((w) => hay.includes(w)); });
+        if (t.loadError && !rows.length) { box.innerHTML = `<div class="tg-error"><strong>Couldn't load your memories</strong>${esc(t.loadError)}<br><button class="btn" data-tg="retry-journal">Try again</button></div>`; return; }
         if (!rows.length) {
+          if (q) { box.innerHTML = `<div class="tg-empty">No memories match “${esc(t.q.trim())}”.</div>`; return; }
           box.innerHTML = `<div class="tg-empty">${t.person ? `No memories with ${esc(t.person)} yet.` : t.scope === 'private' ? 'No private memories yet.' : t.scope ? 'Nothing shared here yet.' : 'No memories yet.'}<br>Write the first one above. Keep it to yourself, or share it with a friend or a group: it always stays in your own journal too.</div>`;
           return;
         }
         let month = '';
-        box.innerHTML = rows.map((e) => {
+        const stale = t.loadError ? `<div class="tg-notice" role="status"><span>${esc(t.loadError)} These may be out of date.</span><button class="tg-link" data-tg="retry-journal">Retry</button></div>` : '';
+        box.innerHTML = stale + rows.map((e) => {
           const [y, mo, d] = e.happened_on.split('-').map(Number);
           const heading = new Date(y, mo - 1, d).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
           const head = heading !== month ? `<div class="tg-month">${esc(heading)}</div>` : '';
@@ -4206,11 +4512,11 @@
         const me = this.tg.me && this.tg.me.user_id;
         const when = date.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
         const shared = (e.circles || []).length
-          ? e.circles.map((c) => `<span class="tg-chip share">${c.kind === 'direct' ? '💬' : '👥'} ${esc(circleTitle(this.tg.circles.find((x) => x.id === c.id) || c, me))}</span>`).join('')
-          : '<span class="tg-chip private">🔒 Only me</span>';
+          ? e.circles.map((c) => `<span class="tg-chip share">${ico(c.kind === 'direct' ? 'chat' : 'users')} ${esc(circleTitle(this.tg.circles.find((x) => x.id === c.id) || c, me))}</span>`).join('')
+          : `<span class="tg-chip private">${ico('lock')} Only me</span>`;
         const long = (e.body || '').length > 320 || (e.body || '').split('\n').length > 7;
         return `<article class="tg-entry" data-id="${esc(e.id)}">
-          <div class="tg-entry-top"><span>${esc(when)}</span><span class="grow">${e.place ? `📍 ${esc(e.place)}` : ''}</span>${e.mine ? `<button class="tg-link" data-tg="edit" data-id="${esc(e.id)}">Edit</button>` : ''}</div>
+          <div class="tg-entry-top"><span>${esc(when)}</span><span class="grow">${e.place ? `${ico('pin')} ${esc(e.place)}` : ''}</span>${e.mine ? `<button class="tg-link" data-tg="edit" data-id="${esc(e.id)}">Edit</button>` : ''}</div>
           ${e.title ? `<h4>${esc(e.title)}</h4>` : ''}
           <div class="tg-entry-body">${esc(e.body)}</div>
           ${long ? '<button class="tg-more" data-tg="more">Read more</button>' : ''}
@@ -4227,9 +4533,11 @@
           const list = await this.rpc('orbita_journal', { p_circle: t.scope && t.scope !== 'private' ? t.scope : null, p_person: t.person, p_limit: 200 });
           if (t.loadKey !== key) return;
           t.entries = list || [];
+          t.loadError = null;
         } catch (e) {
-          t.entries = [];
-          this.showNotification(`Couldn't load memories: ${e.message}`);
+          if (t.loadKey !== key) return;
+          t.loadError = this.humanError(e);
+          if (!t.entries) t.entries = []; // keep whatever was loaded before
         }
         if (this.tgOpen && t.view === 'journal') this.tgRenderEntries();
       }
@@ -4278,7 +4586,7 @@
           this.showNotification(this.tgEditing ? 'Memory updated' : 'Memory saved');
           if (this.tgOpen && this.tg.view === 'journal') { this.tgRenderEntries(); this.tgLoadJournal(); }
         } catch (e) {
-          msg.textContent = e.message; msg.classList.add('error');
+          msg.textContent = this.humanError(e); msg.classList.add('error');
         } finally { $('enSave').disabled = false; }
       }
 
@@ -4291,7 +4599,7 @@
           this.tg.entries = null;
           if (this.tgOpen && this.tg.view === 'journal') { this.tgRenderEntries(); this.tgLoadJournal(); }
           this.showNotification('Memory deleted');
-        } catch (e) { $('enMsg').textContent = e.message; $('enMsg').className = 'acc-msg error'; }
+        } catch (e) { $('enMsg').textContent = this.humanError(e); $('enMsg').className = 'acc-msg error'; }
       }
 
       // ---- chats ----
@@ -4313,14 +4621,14 @@
 
       async tgOpenChat(cid) {
         const t = this.tg;
-        t.view = 'chat'; t.chat = cid; t.messages = []; t.msgsLoaded = false;
+        t.view = 'chat'; t.chat = cid; t.messages = []; t.msgsLoaded = false; this.tgRendered = null;
         this.tgRender();
         try {
           t.messages = (await this.rpc('orbita_messages', { p_circle: cid, p_limit: 100 })) || [];
           t.msgsLoaded = true;
           if (t.chat === cid) this.tgRenderMessages({ stick: true });
           this.tgMarkRead(cid);
-        } catch (e) { this.showNotification(`Couldn't open the chat: ${e.message}`); t.view = 'chats'; t.chat = null; this.tgRender(); }
+        } catch (e) { this.showNotification(`Couldn't open the chat. ${this.humanError(e)}`); t.view = 'chats'; t.chat = null; this.tgRender(); }
       }
 
       tgMarkRead(cid) {
@@ -4336,29 +4644,43 @@
         const sub = c.kind === 'group' ? `${c.members.length} people${c.pending.length ? ` · ${c.pending.length} invited` : ''}` : (c.members.length < 2 ? 'waiting for them to join' : 'one-to-one');
         $('tgBody').innerHTML = `<div class="tg-chat-head"><button class="tg-icon-btn" data-tg="back" aria-label="Back to chats">‹</button>
           <div class="tg-title">${esc(circleTitle(c, me))}<span class="tg-sub">${esc(sub)}</span></div>
-          <button class="tg-icon-btn" data-tg="journal-of" data-id="${esc(c.id)}" title="Shared journal" aria-label="Shared journal">📖</button>
+          <button class="tg-icon-btn" data-tg="journal-of" data-id="${esc(c.id)}" title="Shared journal" aria-label="Shared journal">${ico('book')}</button>
           <button class="tg-icon-btn" data-tg="info" aria-label="People and settings" title="People and settings">⋯</button></div>
-          <div class="tg-msgs" id="tgMsgs" aria-live="polite"></div>`;
+          <div class="tg-msgs" id="tgMsgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages"></div>`;
         this.tgRenderMessages({ stick: true });
+      }
+
+      tgMessageHtml(m, c, prevDay) {
+        const dt = new Date(m.created_at);
+        const dayLabel = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+        const sep = dayLabel !== prevDay ? `<div class="tg-day">${esc(dayLabel)}</div>` : '';
+        const who = !m.mine && c && c.kind === 'group' ? `<span class="tg-msg-name">${esc(m.author_name)}</span>` : '';
+        const time = esc(dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+        const del = m.mine && !m.pending ? `<button class="tg-del" data-tg="del-msg" data-id="${esc(m.id)}" title="Delete this message">Delete</button>` : '';
+        return { html: `${sep}<div class="tg-msg${m.mine ? ' mine' : ''}${m.pending ? ' pending' : ''}" data-mid="${esc(m.id)}">${who}<span class="tg-msg-text">${esc(m.body)}</span><span class="tg-msg-time">${time}</span>${del}</div>`, day: dayLabel };
       }
 
       tgRenderMessages({ stick = false } = {}) {
         const t = this.tg; const box = $('tgMsgs'); if (!box) return;
         const c = t.circles.find((x) => x.id === t.chat);
-        const near = box.parentElement.scrollHeight - box.parentElement.scrollTop - box.parentElement.clientHeight < 80;
-        let day = '';
-        const html = t.messages.map((m) => {
-          const dt = new Date(m.created_at);
-          const dayLabel = dt.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-          const sep = dayLabel !== day ? `<div class="tg-day">${esc(dayLabel)}</div>` : '';
-          day = dayLabel;
-          const who = !m.mine && c && c.kind === 'group' ? `<span class="tg-msg-name">${esc(m.author_name)}</span>` : '';
-          const time = esc(dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
-          const del = m.mine && !m.pending ? `<button class="tg-del" data-tg="del-msg" data-id="${esc(m.id)}" title="Delete this message">Delete</button>` : '';
-          return `${sep}<div class="tg-msg${m.mine ? ' mine' : ''}${m.pending ? ' pending' : ''}">${who}<span class="tg-msg-text">${esc(m.body)}</span><span class="tg-msg-time">${time}</span>${del}</div>`;
-        }).join('');
-        box.innerHTML = html || (t.msgsLoaded ? '<div class="tg-empty">No messages yet. Say hello!</div>' : '<div class="tg-empty">Loading…</div>');
-        if (stick || near) box.parentElement.scrollTop = box.parentElement.scrollHeight;
+        const scroller = box.parentElement;
+        const near = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+        const ids = t.messages.map((m) => m.id);
+        const prev = this.tgRendered;
+        // fast path: the same chat, and what is on screen is a prefix of what we now have -> only add the new ones
+        const appendOnly = prev && prev.chat === t.chat && prev.ids.length && prev.ids.length < ids.length && prev.ids.every((id, i) => id === ids[i]) && !t.messages.slice(0, prev.ids.length).some((m) => m.pending);
+        if (appendOnly) {
+          let day = prev.day; let html = '';
+          t.messages.slice(prev.ids.length).forEach((m) => { const r = this.tgMessageHtml(m, c, day); html += r.html; day = r.day; });
+          box.insertAdjacentHTML('beforeend', html);
+          this.tgRendered = { chat: t.chat, ids, day };
+        } else {
+          let day = ''; let html = '';
+          t.messages.forEach((m) => { const r = this.tgMessageHtml(m, c, day); html += r.html; day = r.day; });
+          box.innerHTML = html || (t.msgsLoaded ? '<div class="tg-empty">No messages yet. Say hello!</div>' : '<div class="tg-empty">Loading…</div>');
+          this.tgRendered = { chat: t.chat, ids, day };
+        }
+        if (stick || near) scroller.scrollTop = scroller.scrollHeight;
       }
 
       async tgPoll() {
@@ -4374,7 +4696,8 @@
           const have = new Set(t.messages.map((m) => m.id));
           const add = fresh.filter((m) => !have.has(m.id));
           if (add.length) { t.messages.push(...add); this.tgRenderMessages(); this.tgMarkRead(cid); }
-        } catch (e) { /* offline or signed out: the next tick tries again */ } finally { t.polling = false; }
+          if (t.netError) { t.netError = null; this.tgRenderNotice(); }
+        } catch (e) { t.netError = this.humanError(e); this.tgRenderNotice(); /* the next tick tries again */ } finally { t.polling = false; }
       }
 
       async tgSend() {
@@ -4391,7 +4714,7 @@
         } catch (e) {
           t.messages = t.messages.filter((m) => m !== tmp);
           input.value = text;
-          this.showNotification(`Couldn't send: ${e.message}`);
+          this.showNotification(`Couldn't send. ${this.humanError(e)}`);
         } finally { t.sending = false; }
         this.tgRenderMessages({ stick: true });
       }
@@ -4403,7 +4726,7 @@
           await this.api(`/rest/v1/orbita_messages?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
           t.messages = t.messages.filter((m) => m.id !== id);
           this.tgRenderMessages();
-        } catch (e) { this.showNotification(`Couldn't delete: ${e.message}`); }
+        } catch (e) { this.showNotification(`Couldn't delete. ${this.humanError(e)}`); }
       }
 
       // one click from a contact to a conversation: opens the existing chat with them, or invites their email
@@ -4421,7 +4744,7 @@
           if (c && c.members.length < 2) {
             this.showNotification(`${p.name} isn't on Orbita yet. They'll see your chat when they sign up with ${email}.`, { actionLabel: 'Copy a message to send', duration: 14000, onAction: () => this.copyInviteMessage(c) });
           }
-        } catch (e) { this.showNotification(e.message); }
+        } catch (e) { this.showNotification(this.humanError(e)); }
       }
 
       // ---- invitations, new circles, circle settings ----
@@ -4432,11 +4755,11 @@
           this.tg.entries = null;
           this.showNotification('You joined');
           if (cid) this.tgOpenChat(cid);
-        } catch (e) { this.showNotification(e.message); this.tgRefresh({ quiet: true }); }
+        } catch (e) { this.showNotification(this.humanError(e)); this.tgRefresh({ quiet: true }); }
       }
 
       async tgDecline(id) {
-        try { await this.rpc('orbita_decline_invite', { p_invite: id }); } catch (e) { this.showNotification(e.message); }
+        try { await this.rpc('orbita_decline_invite', { p_invite: id }); } catch (e) { this.showNotification(this.humanError(e)); }
         this.tgRefresh({ quiet: true });
       }
 
@@ -4480,7 +4803,7 @@
               actionLabel: 'Copy a message to send', duration: 14000, onAction: () => this.copyInviteMessage(c),
             });
           }
-        } catch (e) { msg.textContent = e.message; } finally { $('ncSubmit').disabled = false; }
+        } catch (e) { msg.textContent = this.humanError(e); } finally { $('ncSubmit').disabled = false; }
       }
 
       copyInviteMessage(c) {
@@ -4520,7 +4843,7 @@
       async onCircleInfoClick(e) {
         const el = e.target.closest('[data-ci]'); if (!el) return;
         const act = el.dataset.ci; const cid = this.ciCircle; const msg = $('ciMsg');
-        const fail = (err) => { if (msg) { msg.textContent = err.message; msg.className = 'acc-msg error'; } };
+        const fail = (err) => { if (msg) { msg.textContent = this.humanError(err); msg.className = 'acc-msg error'; } };
         try {
           if (act === 'invite') {
             const { valid, invalid } = parseEmails($('ciEmails').value);
@@ -4562,6 +4885,8 @@
         else if (act === 'scope') { t.scope = id || null; t.entries = null; this.tgRenderBody(); }
         else if (act === 'cshare') this.toggleNoteShare(id);
         else if (act === 'note-save') this.saveNote();
+        else if (act === 'retry') { this.tgRefresh(); if (t.view === 'journal') { t.loadError = null; t.entries = null; this.tgRenderEntries(); this.tgLoadJournal(); } }
+        else if (act === 'retry-journal') { t.loadError = null; t.entries = null; this.tgRenderEntries(); this.tgLoadJournal(); }
         else if (act === 'add-photo') $('tgPhotoInput').click();
         else if (act === 'remove-photo') { t.draft.photos.splice(+el.dataset.i, 1); this.renderNotePhotos(); }
         else if (act === 'photo') this.openLightbox(el.dataset.entry, +el.dataset.idx);
@@ -4665,7 +4990,7 @@
         } catch (e) {
           msg.textContent = e.status === 404 || /relation|schema cache/i.test(e.message)
             ? "Feedback isn't switched on yet. Please tell the person who sent you the link."
-            : `Couldn't send that (${e.message}). Please try again in a moment.`;
+            : `Couldn't send that. ${this.humanError(e)}`;
           msg.classList.add('error');
         } finally { $('feedbackSend').disabled = false; }
       }
@@ -4763,6 +5088,7 @@
 
       // Full rebuild: use after filters change, imports, bulk edits
       updateMap({ fit = false } = {}) {
+        if (fit) this.listLimit = 300; // a new filter starts the list from the top
         this.clusterGroup.clearLayers();
         this.markers = [];
         this.markerById.clear();
@@ -4845,11 +5171,11 @@
           `<option value="${esc(t)}">${esc(t)} (${counts[t]})</option>`).join('');
         select.value = options.includes(this.currentTagFilter) ? this.currentTagFilter : '';
         const due = this.people.filter((p) => needsCatchUp(p)).length;
-        $('catchUpBtn').textContent = `🤝 Catch up${due ? ` (${due})` : ''}`;
+        $('catchUpBtn').innerHTML = `${ico('clock')} Catch up${due ? ` (${due})` : ''}`;
         $('catchUpBtn').classList.toggle('active', this.catchUpOnly);
         $('catchUpBtn').setAttribute('aria-pressed', String(this.catchUpOnly));
         const soon = this.people.filter((p) => bdaySoon(p)).length;
-        $('birthdayBtn').textContent = `🎂 Birthdays${soon ? ` (${soon})` : ''}`;
+        $('birthdayBtn').innerHTML = `${ico('cake')} Birthdays${soon ? ` (${soon})` : ''}`;
         const unpinned = this.people.filter((p) => !hasCoords(p)).length;
         $('noPinCount').textContent = unpinned ? ` (${unpinned})` : '';
         $('birthdayBtn').classList.toggle('active', this.birthdayOnly);
@@ -4870,7 +5196,7 @@
         const backup = !total ? '' : !last ? 'never backed up'
           : `backup ${Math.max(0, Math.round((Date.now() - last) / 864e5))}d ago`;
         const cloud = this.cloudStatusText();
-        $('statusPill').innerHTML = `${esc(text)}${backup ? ` · <span class="${stale ? 'warn' : ''}">${esc(backup)}</span>` : ''}${cloud ? ` · <span class="cloud">${esc(cloud)}</span>` : ''}`;
+        $('statusPill').innerHTML = `${esc(text)}${backup ? ` · <button class="pill-link ${stale ? 'warn' : ''}" data-act="backup" title="Download a backup of your contacts now">${esc(backup)}</button>` : ''}${cloud ? ` · <span class="cloud">${esc(cloud)}</span>` : ''}`;
         $('statusPill').style.display = total ? 'block' : 'none';
         const btn = $('placeQueueBtn');
         btn.textContent = noLoc ? `Place ${noLoc} unpinned` : 'Place unpinned';
@@ -4887,10 +5213,12 @@
         if (!this.listOpen) return;
         this.syncListTab();
         if (this.listTab === 'today') { this.renderToday(); return; }
-        const rows = this.listRows();
+        const all = this.listRows();
+        const limit = this.listLimit || 300;
+        const rows = all.slice(0, limit);
         const body = $('listBody');
         const scroll = body.scrollTop;
-        $('listCount').textContent = `${rows.length} contact${rows.length === 1 ? '' : 's'}`;
+        $('listCount').textContent = `${all.length} contact${all.length === 1 ? '' : 's'}`;
         body.innerHTML = rows.map((p) => {
           const sub = [p.country, ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · ');
           const picked = this.selected.has(p.id);
@@ -4900,17 +5228,18 @@
               <span class="list-name">${p.tier ? `<span class="tier-dot" style="background:${TIER_COLORS[p.tier]}" title="${esc(TIER_LABELS[p.tier])}"></span>` : ''}${esc(p.name)}</span>
               <span class="list-sub">${esc(sub)}</span>
             </span>
-            ${hasCoords(p) ? '' : '<span class="list-flag">no pin</span>'}
+            <span class="list-flags">${hasCoords(p) ? '' : '<span class="list-flag">no pin</span>'}
             ${this.near && geoPrecise(p) ? `<span class="list-flag">${Math.round(haversineKm(this.near, p))} km</span>` : ''}
             ${needsCatchUp(p) ? '<span class="list-flag due">catch up</span>' : ''}
-            ${bdaySoon(p, 7) ? `<span class="list-flag bday">🎂 ${birthdayLabel(nextBirthday(p).days)}</span>` : ''}
+            ${bdaySoon(p, 7) ? `<span class="list-flag bday">${ico('cake')} ${birthdayLabel(nextBirthday(p).days)}</span>` : ''}</span>
           </button>`;
-        }).join('') || '<div class="hint list-empty">No contacts match.</div>';
+        }).join('') + (all.length > rows.length ? `<button class="list-more" data-list="more">Show ${Math.min(500, all.length - rows.length)} more <span>(${all.length - rows.length} not shown)</span></button>` : '') || '<div class="hint list-empty">No contacts match.</div>';
         body.scrollTop = scroll;
         if (this.selectMode) this.updateBulkBar();
       }
 
       onListClick(e) {
+        if (e.target.closest('[data-list="more"]')) { this.listLimit = (this.listLimit || 300) + 500; this.renderList(); return; }
         const row = e.target.closest('[data-id]');
         if (!row || this.placingContactId) return;
         const id = row.dataset.id;
@@ -5332,7 +5661,7 @@
           case 'birthday': {
             const n = nextBirthday(p);
             if (!n) return empty;
-            return `${esc(prettyBirthday(p.birthday))}${n.age ? ` · turns ${n.age}` : ''} · ${esc(birthdayLabel(n.days))}${n.days <= 7 ? ' 🎂' : ''}`;
+            return `${esc(prettyBirthday(p.birthday))}${n.age ? ` · turns ${n.age}` : ''} · ${esc(birthdayLabel(n.days))}${n.days <= 7 ? ` ${ico('cake')}` : ''}`;
           }
           case 'tags': return (p.tags || []).length
             ? (p.tags).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join('') : empty;
@@ -5392,15 +5721,15 @@
               </div>
             </div>
             <div class="quick-actions">
-              ${p.email ? `<a class="chip-link" href="mailto:${esc(p.email)}">✉ Email</a>` : ''}
-              ${p.phone ? `<a class="chip-link" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">☎ Call</a>` : ''}
+              ${p.email ? `<a class="chip-link" href="mailto:${esc(p.email)}">${ico('mail')} Email</a>` : ''}
+              ${p.phone ? `<a class="chip-link" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${ico('phone')} Call</a>` : ''}
               ${site ? `<a class="chip-link" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">↗ Website</a>` : ''}
-              <button class="chip-link" data-action="contacted-today" title="Log that you were in touch today">✓ Contacted</button>
-              ${geoPrecise(p) ? '<button class="chip-link" data-action="near" title="Who else lives near here?">🧭 Nearby</button>' : ''}
-              ${this.cloudEnabled() ? `${p.email ? '<button class="chip-link" data-action="chat">💬 Chat</button>' : ''}<button class="chip-link" data-action="memory-new" title="Write a memory about them">✎ Memory</button><button class="chip-link" data-action="memory-list" title="Memories that mention them">📖 Memories</button>` : ''}
+              <button class="chip-link" data-action="contacted-today" title="Log that you were in touch today">${ico('check')} Contacted</button>
+              ${geoPrecise(p) ? `<button class="chip-link" data-action="near" title="Who else lives near here?">${ico('compass')} Nearby</button>` : ''}
+              ${this.cloudEnabled() ? `${p.email ? `<button class="chip-link" data-action="chat">${ico('chat')} Chat</button>` : ''}<button class="chip-link" data-action="memory-new" title="Write a memory about them">${ico('pencil')} Memory</button><button class="chip-link" data-action="memory-list" title="Memories that mention them">${ico('book')} Memories</button>` : ''}
             </div>
             <div class="tier-buttons" role="group" aria-label="Tier">
-              ${[1, 2, 3].map((t) => `<button class="tier-btn${p.tier === t ? ' active' : ''}" data-action="tier" data-tier="${t}" style="--tier:${TIER_COLORS[t]}" aria-pressed="${p.tier === t}">${esc(TIER_LABELS[t])}</button>`).join('')}
+              ${[1, 2, 3].map((t) => `<button class="tier-btn${p.tier === t ? ' active' : ''}" data-action="tier" data-tier="${t}" style="--tier:${TIER_COLORS[t]};--tier-ink:${TIER_INK[t]}" aria-pressed="${p.tier === t}">${esc(TIER_LABELS[t])}</button>`).join('')}
             </div>
             <div class="details-section">
               ${rows.map(([key, label]) => `
@@ -5422,9 +5751,9 @@
               `<button class="add-chip" data-action="add-field" data-field="${key}">+ ${label}</button>`).join('')}</div>` : ''}
             ${rows.length ? '<p class="edit-hint">Double-click a value to edit it.</p>' : ''}
             <div class="loc-actions">
-              ${hasCoords(p) ? '<button class="btn" data-action="zoom-to">🔍 Zoom to pin</button>' : ''}
-              <button class="btn" data-action="place">📍 ${hasCoords(p) ? 'Move pin' : 'Place on map'}</button>
-              ${canLocate ? '<button class="btn" data-action="locate">🔎 Find from address</button>' : ''}
+              ${hasCoords(p) ? `<button class="btn" data-action="zoom-to">${ico('search')} Zoom to pin</button>` : ''}
+              <button class="btn" data-action="place">${ico('pin')} ${hasCoords(p) ? 'Move pin' : 'Place on map'}</button>
+              ${canLocate ? `<button class="btn" data-action="locate">${ico('search')} Find from address</button>` : ''}
             </div>
           </div>`;
         panel.style.display = 'flex';
@@ -5562,6 +5891,7 @@
         set('contactAddress', person?.address); set('contactCompany', person?.company);
         set('contactWebsite', person?.website); set('contactTags', (person?.tags || []).join(', '));
         set('contactNotes', person?.notes); set('contactBirthday', birthdayInput(person?.birthday));
+        $('contactMore').open = !!(person && (person.occupation || person.company || person.website || person.address || person.birthday || (person.tags || []).length || person.notes));
         this.openModal('addContactModal', 'contactName');
       }
 
@@ -5866,6 +6196,35 @@
         this.showNotification(`Exported ${this.people.length} contacts`);
       }
 
+      async exportJournal() {
+        if (!this.tgSignedIn()) { this.showNotification('Sign in to export your journal.'); this.openAccount('signin'); return; }
+        const toast = this.showNotification('Collecting your memories…', { duration: 0 });
+        try {
+          const all = new Map(); let before = null;
+          for (let page = 0; page < 50; page++) {
+            const list = (await this.rpc('orbita_journal', { p_circle: null, p_person: null, p_limit: 200, p_before: before })) || [];
+            const fresh = list.filter((e) => !all.has(e.id)); fresh.forEach((e) => all.set(e.id, e));
+            if (list.length < 200 || !fresh.length) break;
+            const oldest = list[list.length - 1].happened_on.split('-').map(Number);
+            before = ymd(new Date(oldest[0], oldest[1] - 1, oldest[2] + 1)); // +1 day: a day with many memories is never cut in half; duplicates are dropped above
+          }
+          const me = this.tg.me && this.tg.me.user_id;
+          const entries = [...all.values()].sort((a, b) => (a.happened_on < b.happened_on ? -1 : a.happened_on > b.happened_on ? 1 : a.created_at < b.created_at ? -1 : 1));
+          const md = [`# My Orbita journal`, '', `Exported ${new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })} · ${entries.length} memor${entries.length === 1 ? 'y' : 'ies'}`, ''];
+          entries.forEach((e) => {
+            const [y, mo, d] = e.happened_on.split('-').map(Number);
+            const when = new Date(y, mo - 1, d).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const shared = (e.circles || []).map((c) => circleTitle(this.tg.circles.find((x) => x.id === c.id) || c, me));
+            md.push(`## ${e.title || when}`, '', [e.title ? when : '', e.place ? `📍 ${e.place}` : '', (e.people || []).length ? `With ${e.people.join(', ')}` : '', e.mine ? '' : `Written by ${e.author_name}`, shared.length ? `Shared with ${shared.join(', ')}` : 'Private'].filter(Boolean).join(' · '), '', e.body, '');
+            if ((e.photos || []).length) md.push(`*${e.photos.length} photo${e.photos.length === 1 ? '' : 's'} (kept in Orbita)*`, '');
+          });
+          const blob = new Blob([md.join('\n')], { type: 'text/markdown;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `orbita-journal-${todayStr()}.md`; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          toast.close(); this.showNotification(`Exported ${entries.length} memor${entries.length === 1 ? 'y' : 'ies'}`);
+        } catch (e) { toast.close(); this.showNotification(`Couldn't export. ${this.humanError(e)}`); }
+      }
+
       exportToCSV() {
         const cols = ['name', 'email', 'phone', 'company', 'occupation', 'website', 'address', 'city', 'region', 'country',
           'lat', 'lng', 'geosource', 'tier', 'lastcontacted', 'birthday', 'tags', 'instagram', 'notes'];
@@ -5978,7 +6337,7 @@
         if (!this.cloudEnabled()) return;
         $('feedbackBtn').hidden = false;
         const priv = document.querySelector('.welcome-privacy');
-        if (priv) priv.textContent = '🔒 Your contacts stay in this browser unless you create an account to sync them.';
+        if (priv) priv.innerHTML = `${ico('lock')} Your contacts stay in this browser unless you create an account to sync them.`;
         this.session = readJson(SESSION_KEY);
         this.sync = { userId: null, version: 0, at: 0, dirty: false, ...(readJson(SYNC_KEY) || {}) };
         this.renderAccount();
@@ -6144,7 +6503,7 @@
         const signedIn = !!this.session;
         const showForm = !signedIn || this.accMode === 'reset';
         $('accountBtn').hidden = false;
-        $('accountBtn').textContent = signedIn ? `☁ ${this.session.user.email}` : 'Sign in or create an account';
+        $('accountBtn').innerHTML = signedIn ? `${ico('cloud')} ${esc(this.session.user.email)}` : `${ico('user')} Sign in or create an account`;
         this.tgOnAccountChange();
         $('welcomeAccount').hidden = signedIn;
         $('accountSignedOut').hidden = !showForm;
