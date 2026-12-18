@@ -1683,7 +1683,7 @@
       .status-pill { left: 12px; right: 84px; bottom: 66px; }
       .fab { bottom: 70px; right: 16px; }
       .fab-menu { right: 16px; bottom: 134px; }
-      body.tg-open .fab, body.list-open .fab { display: none; }
+      body.tg-open .fab, body.list-open .fab, body.more-open .fab { display: none; }
       .bloom-bar { bottom: 126px; }
       .tour { bottom: 74px; }
     }
@@ -2000,6 +2000,7 @@
       <div class="tools-section">
         <h3>App</h3>
         <div class="tools-grid">
+          <button id="paletteBtn" class="tool-btn" title="Find anyone or run any command. Shortcut: Ctrl or Cmd + K">Search &amp; commands</button>
           <button id="themeBtn" class="tool-btn" title="Light, dark, or follow your device">Theme: Auto</button>
           <button id="tourBtn" class="tool-btn">Take the tour</button>
           <button id="installBtn" class="tool-btn" title="Add Orbita to your home screen or desktop">Install app</button>
@@ -3543,6 +3544,7 @@
         $('paletteList').addEventListener('mousemove', (e) => { const el = e.target.closest('[data-i]'); if (el && +el.dataset.i !== this.paletteIndex) this.setPaletteIndex(+el.dataset.i); });
         $('palette').addEventListener('mousedown', (e) => { if (e.target.id === 'palette') this.closePalette(); });
         click('searchKbd', () => this.openPalette());
+        click('paletteBtn', () => { this.closeToolsPanel(); this.openPalette(); });
         if (!/Mac|iPhone|iPad/.test(navigator.platform || '')) $('searchKbd').textContent = 'Ctrl K';
         $('listTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ltab]'); if (b) this.setListTab(b.dataset.ltab, true); });
         $('todayPane').addEventListener('click', (e) => this.onTodayClick(e));
@@ -3665,6 +3667,7 @@
           if (!e.target.closest('#fabMenu') && !e.target.closest('#fab')) $('fabMenu').hidden = true;
         });
         document.addEventListener('keydown', (e) => this.onKeydown(e));
+        window.addEventListener('storage', (e) => this.onStorageEvent(e));
       }
 
       onKeydown(e) {
@@ -3778,6 +3781,7 @@
           if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
         });
         document.body.classList.toggle('list-open', !!this.listOpen);
+        document.body.classList.toggle('more-open', cur === 'more');
       }
 
       navTo(dest, viaKeyboard = false) {
@@ -4292,7 +4296,7 @@
         const on = this.tgSignedIn();
         if (on && !this.tgTimers) {
           this.tg = this.tgBlank();
-          this.tgRefresh();
+          this.tgRefresh({ quiet: true }); // a background check: say nothing unless someone opens Chats or Journal
           this.tgTimers = [
             setInterval(() => { if (!document.hidden && this.tgSignedIn()) this.tgRefresh({ quiet: true }); }, 30000),
             setInterval(() => { if (!document.hidden && this.tgOpen && this.tg.view === 'chat') this.tgPoll(); }, 4000),
@@ -6193,7 +6197,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         try { localStorage.setItem(LAST_EXPORT_KEY, String(Date.now())); } catch (e) { /* ignore */ }
         this.renderStatus();
-        this.showNotification(`Exported ${this.people.length} contacts`);
+        this.showNotification(`Exported ${this.people.length} contact${this.people.length === 1 ? '' : 's'}`);
       }
 
       async exportJournal() {
@@ -6303,6 +6307,19 @@
       }
 
       // ---------------- storage ----------------
+      // Orbita open in two tabs: when the other one saves, adopt what it saved (otherwise this tab's stale copy would overwrite it on its next save)
+      onStorageEvent(e) {
+        if (e.key !== STORAGE_KEY || !e.newValue) return;
+        try {
+          const parsed = JSON.parse(e.newValue);
+          this.people = (Array.isArray(parsed) ? parsed : parsed.people || []).filter((x) => x && typeof x === 'object').map(normalizePerson);
+          if (this.activePanelId && !this.people.some((p) => p.id === this.activePanelId)) this.closeContactPanel();
+          this.updateMap();
+          if (this.activePanelId) this.showContactPanel(this.activePanelId, { keepScroll: true });
+          this.showNotification('Updated with changes made in another Orbita tab');
+        } catch (err) { /* a half-written value: the next event carries the full one */ }
+      }
+
       saveToStorage({ fromCloud = false } = {}) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(this.people));
@@ -6811,7 +6828,7 @@
           : '<div class="hint">No data yet</div>';
 
         $('networkFocus').textContent = `${pct(tierCounts[1])}% close friends`;
-        $('globalReach').textContent = `${new Set(this.people.map((p) => p.country).filter(Boolean)).size} countries`;
+        { const n = new Set(this.people.map((p) => p.country).filter(Boolean)).size; $('globalReach').textContent = `${n} ${n === 1 ? 'country' : 'countries'}`; }
         const noPin = this.people.filter((p) => !hasCoords(p)).length;
         const approx = this.people.filter((p) => APPROX_SOURCES.has(p.geoSource)).length;
         $('lastContact').textContent = `${noPin} without a pin · ${approx} approximate`;
@@ -6827,6 +6844,25 @@
       } catch (error) {
         console.error('Error initializing Orbita:', error);
       }
+    });
+
+    // Anything unexpected: keep the app running, tell the person once in a while, never lose their data
+    let lastUnexpected = 0;
+    const unexpected = (what) => {
+      console.error('Unexpected:', what);
+      if (Date.now() - lastUnexpected < 20000 || !window.orbita) return;
+      lastUnexpected = Date.now();
+      window.orbita.showNotification('Something unexpected went wrong. Your contacts are safe. If it keeps happening, reload the page.', { duration: 7000 });
+    };
+    window.addEventListener('error', (e) => {
+      if (/ResizeObserver/.test(e.message || '') || !e.filename || !e.filename.startsWith(location.origin)) return; // extensions and other people's scripts
+      unexpected(e.error || e.message);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const r = e.reason; const m = String((r && r.message) || r || '');
+      if (r instanceof TypeError && /fetch|network|load failed/i.test(m)) return; // offline: handled where it happens
+      if (r && (r.name === 'AbortError' || r.status)) return; // cancelled, or an HTTP error some caller already reports
+      unexpected(r);
     });
   </script>
 </body>
