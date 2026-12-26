@@ -21,7 +21,7 @@ src = src.replace(/class Orbita \{[\s\S]*\n    \}\n\n    document\.addEventListe
 if (/class Orbita/.test(src)) throw new Error('Could not strip the Orbita class: the extraction pattern needs updating');
 src += `\nmodule.exports = { parsePhone, inferLocation, normalizePerson, contactKeys, fillMissing, rowToPerson, parseVCF,
   parseLocationText, applyInferredLocation, findDuplicateCandidates, mergeScore, csvSafe, esc, fold, SAMPLE_PEOPLE, threeWayMerge, mergeInto, sortPeople, daysSince, agoLabel, needsCatchUp, todayStr, CATCH_UP_DAYS, bloomLayout, bloomFit, BLOOM,
-  parseBirthday, nextBirthday, bdaySoon, birthdayLabel, birthdayInput, parseEmails, splitNames, circleTitle, haversineKm, geoPrecise, nearbyPeople, buildToday, fitWithin, scoreMatch };`;
+  parseBirthday, nextBirthday, bdaySoon, birthdayLabel, birthdayInput, parseEmails, splitNames, circleTitle, haversineKm, geoPrecise, nearbyPeople, buildToday, fitWithin, scoreMatch, waNumber, isLandline, placeName, tierQueue };`;
 const sandbox = path.join(require('os').tmpdir(), `orbita_unit_${process.pid}.js`);
 fs.writeFileSync(sandbox, src.replace("'use strict';", "'use strict'; const document = { getElementById() { return null; } }; const location = { hostname: 'example.com', search: '' }; const localStorage = { getItem() { return null; } }; const L = { Map: { mergeOptions() {}, addInitHook() {} }, Handler: { extend: (o) => o }, DomEvent: {} };"));
 const m = require(sandbox);
@@ -380,7 +380,8 @@ eq('csv: last contacted column is read', m.normalizePerson(m.rowToPerson({ Name:
     person({ id: '9', name: 'Snoozed', tier: 1, lastContacted: '2025-01-01', snoozedUntil: dt(3) }), person({ id: '10', name: 'Untiered' }),
   ], now);
   eq('today: birthdays this week, soonest first, wished ones and far ones left out', t1.birthdays.map((x) => x.p.name), ['Today bday', 'Soon bday']);
-  eq('today: catch-ups, never-contacted first then most overdue; snoozed and untiered left out', t1.catchUp.map((x) => x.p.name), ['Never contacted', 'Overdue a lot', 'Overdue a little']);
+  eq('today: catch-ups are people overdue since a real date, most overdue first; snoozed and untiered left out', t1.catchUp.map((x) => x.p.name), ['Overdue a lot', 'Overdue a little']);
+eq('today: someone never logged is a "say hello" suggestion, not a debt', [t1.hello.map((x) => x.p.name), t1.helloTotal], [['Never contacted'], 1]);
   eq('snooze ends: a snoozed contact comes back after the date', m.needsCatchUp(person({ tier: 1, lastContacted: '2025-01-01', snoozedUntil: dt(3) }), new Date(2026, 9, 26)), true);
   eq('normalize: snooze and wished year are validated', [person({ snoozedUntil: '2026-11-01T00:00' }).snoozedUntil, person({ snoozedUntil: 'x' }).snoozedUntil, person({ wishedYear: '2026' }).wishedYear, person({ wishedYear: 'no' }).wishedYear], ['2026-11-01', null, 2026, null]);
 }
@@ -394,6 +395,37 @@ eq('csv: last contacted column is read', m.normalizePerson(m.rowToPerson({ Name:
   eq('palette: no match, and an empty query matches everything', [s('zzz', 'Ava'), s('', 'Ava')], [-1, 0]);
   eq('palette: matches inside an email address by its parts', s('example', 'ava@example.test') > 0, true);
 }
+
+// ---- reaching people ----
+const wa = (phone, country) => m.waNumber({ phone, country });
+eq('WhatsApp: +34 mobile', wa('+34 600 111 222'), '34600111222');
+eq('WhatsApp: 00 prefix', wa('0034 600 111 222'), '34600111222');
+eq('WhatsApp: a bare Spanish mobile', wa('665 21 05 45'), '34665210545');
+eq('WhatsApp: a bare US number', wa('(585) 555-0123'), '15855550123');
+eq('WhatsApp: a country we have no dialling table for still works with "+"', wa('+593 99 123 4567'), '593991234567');
+eq('WhatsApp: never for a Spanish landline', wa('+34 986 123 456'), null);
+eq('WhatsApp: a bare number that contradicts the contact’s country is not guessed', wa('585-555-0123', 'Spain'), null);
+eq('WhatsApp: too short or empty', [wa('12345'), wa(''), wa(null)], [null, null, null]);
+eq('landline detection', [m.isLandline({ phone: '986 00 00 00' }), m.isLandline({ phone: '600 111 222' }), m.isLandline({ phone: '+1 212 555 0100' })], [true, false, false]);
+
+// ---- place names instead of coordinates ----
+eq('place: city and country', m.placeName({ city: 'Vigo', country: 'Spain' }), 'Vigo, Spain');
+eq('place: not repeated when city is the country', m.placeName({ city: 'Singapore', country: 'Singapore' }), 'Singapore');
+const ny = m.inferLocation({ phones: ['+1 646-555-0100'] });
+eq('place: metro from the area code', m.placeName(ny), 'New York area');
+eq('place: every metro lines up with its area code', [['585-555-0100', 'Rochester area'], ['617-555-0100', 'Boston area'], ['907-555-0100', 'Anchorage area'], ['+34 986 000 000', 'Vigo area'], ['+34 954 000 000', 'Seville area']]
+  .map(([n, want]) => m.placeName(m.inferLocation({ phones: [n] })) === want), [true, true, true, true, true]);
+eq('place: country only', m.placeName({ country: 'France', geoSource: 'country' }), 'France');
+eq('place: nothing known', m.placeName({}), '');
+
+// ---- sorting into tiers ----
+const q = m.tierQueue([person({ id: 'a', name: 'Email only', email: 'a@example.com' }), person({ id: 'b', name: 'Phone and birthday', phone: '+34 600 000 000', birthday: '05-21' }),
+  person({ id: 'c', name: 'Already sorted', tier: 2, phone: '+34 600 000 001' }), person({ id: 'd', name: 'Skipped', phone: '+34 600 000 002' }), person({ id: 'e', name: 'Name only' })], new Set(['d']));
+eq('tier queue: best-known first; sorted and skipped people left out', q.map((p) => p.name), ['Phone and birthday', 'Email only', 'Name only']);
+const many = Array.from({ length: 10 }, (_, i) => person({ id: 'h' + i, name: 'H' + i, tier: i < 2 ? 1 : 3 }));
+const day1 = m.buildToday(many, new Date(2026, 11, 26)); const day1b = m.buildToday(many, new Date(2026, 11, 26, 23, 0));
+eq('say hello: three a day, closest friends first', [day1.hello.length, day1.hello[0].p.tier, day1.hello[1].p.tier, day1.helloTotal], [3, 1, 1, 10]);
+eq('say hello: the same picks all day', day1.hello.map((x) => x.p.id), day1b.hello.map((x) => x.p.id));
 
 console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED');
 process.exit(failures ? 1 : 0);

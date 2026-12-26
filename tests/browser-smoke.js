@@ -7,7 +7,7 @@
 (async () => {
   const app = window.orbita; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const results = []; const ok = (name, cond, extra = '') => results.push({ name, pass: !!cond, extra: cond ? '' : String(extra) });
-  const keep = { people: JSON.stringify(app.people), theme: app.theme };
+  const keep = { people: JSON.stringify(app.people), theme: app.theme, local: ['orbita-tier-skip', 'orbita-recent-places'].map((k) => [k, localStorage.getItem(k)]), geocode: app.geocode };
   const reset = (list = []) => { app.people = list; app.saveToStorage(); app.clearFilters(); app.updateMap({ fit: true }); };
   const toasts = () => [...document.querySelectorAll('.toast')].map((e) => e.firstChild.textContent);
   const quiet = () => document.querySelector('.toasts')?.replaceChildren();
@@ -76,10 +76,46 @@
     app.setPresenting(true); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); ok('Esc leaves presentation mode', !document.body.classList.contains('presenting'));
     for (const d of ['people', 'more', 'map']) { app.navTo(d); await sleep(120); ok(`navigation reaches ${d}`, app.currentNav() === d, app.currentNav()); }
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); ok('Ctrl+K opens the palette', !$('palette').hidden); app.closePalette();
+    // ---- sort into tiers, from the keyboard ----
+    localStorage.removeItem('orbita-tier-skip');
+    reset(Array.from({ length: 8 }, (_, i) => normalizePerson({ id: 't' + i, name: `Sort ${i}`, phone: `+34 600 00 00 0${i}`, tags: i > 2 ? ['Class'] : [] })));
+    const key = (k) => document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    const tiers = () => app.people.map((p) => p.tier || '-').join('');
+    app.openSort(); key('1'); key('2'); ok('sorting: one key per person', tiers() === '12------', tiers());
+    key('s'); key('3'); ok('sorting: skip moves on', tiers() === '12-3----', tiers());
+    key('Backspace'); key('Backspace'); ok('sorting: Backspace undoes, including a skip', tiers() === '12------' && app.sortId === 't2', `${tiers()} ${app.sortId}`);
+    key('s'); document.querySelector('[data-sort="tag"][data-tier="3"]').click(); ok('sorting: a whole tag at once', tiers() === '12-33333', tiers());
+    ok('sorting: the finish screen appears when only skipped people remain', /everyone/.test(document.getElementById('sortBody').textContent));
+    key('Escape'); ok('sorting: Esc closes', !document.getElementById('sortModal').classList.contains('open'));
+    // ---- reaching someone and logging it ----
+    reset([normalizePerson({ id: 'r1', name: 'Rita Reach', phone: '+34 600 123 123', email: 'rita@example.test', tier: 1 })]);
+    app.showContactPanel('r1');
+    const hrefs = [...document.querySelectorAll('#contactPanel .reach')].map((a) => a.getAttribute('href'));
+    ok('contact card offers WhatsApp, call, text and email', hrefs.join(' ') === 'https://wa.me/34600123123 tel:+34600123123 sms:+34600123123 mailto:rita@example.test', hrefs.join(' '));
+    const stop = (e) => e.preventDefault(); document.addEventListener('click', stop, true);
+    quiet(); document.querySelector('#contactPanel .reach').click(); document.removeEventListener('click', stop, true);
+    document.querySelector('.toast button')?.click(); await sleep(150);
+    ok('after reaching out, one click logs it', app.people[0].lastContacted === todayStr(), app.people[0].lastContacted);
+    document.querySelector('#contactPanel [data-edit="phone"]').click(); ok('one click on a value edits it', !!document.querySelector('#contactPanel .inline-edit'));
+    app.closeContactPanel();
+    // ---- placing by typing a town (the lookup is stubbed, so no network) ----
+    localStorage.removeItem('orbita-recent-places');
+    reset([normalizePerson({ id: 'n1', name: 'Nopin One' }), normalizePerson({ id: 'n2', name: 'Nopin Two' })]);
+    app.geocode = async () => ({ lat: 42.24, lng: -8.72, country: 'Spain', city: 'Vigo' });
+    app.startPlaceQueue(); await app.placeByName('vigo'); 
+    ok('typing a town pins the person and moves on', app.people[0].city === 'Vigo' && app.people[0].geoSource === 'geocoded' && app.placingContactId === 'n2', JSON.stringify(app.people[0]));
+    document.querySelector('#placeBar [data-act="spot"]')?.click();
+    ok('the same town is then one click', app.people[1].city === 'Vigo' && !app.placingContactId, JSON.stringify(app.people[1]));
+    // ---- places are searchable by the name the lists show ----
+    reset([normalizePerson({ id: 'b1', name: 'Bo Area', phone: '+1 617 555 0100', ...inferLocation({ phones: ['+1 617 555 0100'] }) })]);
+    app.currentSearchQuery = fold('boston'); app.updateMap(); ok('search finds "Boston" from an area code', app.visiblePeople.length === 1, app.visiblePeople.length); app.clearFilters();
     // ---- survives a reload of its own storage ----
     app.saveToStorage(); const stored = JSON.parse(localStorage.getItem('orbita-contacts')); ok('contacts persist to localStorage', stored.length === app.people.length);
   } catch (e) { ok('the test ran to the end without throwing', false, e && e.stack || e); }
-  finally { app.people = JSON.parse(keep.people); app.saveToStorage(); app.updateMap({ fit: true }); app.applyTheme(keep.theme); quiet(); }
+  finally {
+    app.geocode = keep.geocode; if (app.placingContactId) app.endPlacing();
+    keep.local.forEach(([k, v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v)));
+    app.people = JSON.parse(keep.people); app.saveToStorage(); app.updateMap({ fit: true }); app.applyTheme(keep.theme); quiet(); }
   const failed = results.filter((r) => !r.pass);
   return { passed: results.length - failed.length, failed: failed.length, failures: failed, all: results.map((r) => `${r.pass ? 'ok  ' : 'FAIL'} ${r.name}`) };
 })();

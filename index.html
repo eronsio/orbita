@@ -143,23 +143,6 @@
       border: 1px solid var(--border-light);
     }
 
-    /* Floating Top Right Panel */
-    .floating-header-right {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--bg-light);
-      border-radius: 12px;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      z-index: 1001;
-      box-shadow: 0 4px 20px var(--shadow-lg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-light);
-    }
-
     .header-left {
       display: flex;
       align-items: center;
@@ -1050,7 +1033,7 @@
 
     /* ===== Presentation mode ===== */
     .exit-present { position: fixed; top: 16px; right: 16px; z-index: 3000; display: none; }
-    body.presenting .left-toolbar, body.presenting .floating-header-left, body.presenting .floating-header-right,
+    body.presenting .left-toolbar, body.presenting .floating-header-left,
     body.presenting .fab, body.presenting .tools-panel, body.presenting .list-panel,
     body.presenting .contact-panel, body.presenting .status-pill { display: none !important; }
     body.presenting .exit-present { display: inline-flex; opacity: 0.55; }
@@ -1058,8 +1041,7 @@
 
     /* ===== Responsive (the old media query targeted classes that don't exist) ===== */
     @media (max-width: 900px) {
-      .floating-header-right { top: 84px; left: 80px; right: auto; padding: 8px 14px; }
-      .tools-panel, .list-panel { top: 150px; }
+      .tools-panel, .list-panel { top: 84px; }
       .list-panel { bottom: 70px; }
     }
     @media (max-width: 600px) {
@@ -1068,7 +1050,6 @@
       .app-title { display: none; }
       .search-container { flex: 1; }
       .search-input { width: 100%; }
-      .floating-header-right { left: 60px; top: 68px; }
       .tools-panel, .list-panel { left: 60px; right: 12px; top: 124px; min-width: 0; width: auto; }
       .contact-panel { width: 100vw; max-width: 100vw; }
       .status-pill { left: 60px; right: 84px; bottom: 30px; border-radius: 14px; }
@@ -1274,7 +1255,8 @@
       --shadow: rgba(0, 0, 0, 0.35); --shadow-lg: rgba(0, 0, 0, 0.5);
     }
     /* the basemap: invert the light tiles into a dark map, then soften */
-    :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.9) contrast(0.92); }
+    :root[data-theme="dark"] .leaflet-tile-pane { filter: brightness(1.12); }
+    :root[data-theme="dark"] .osm-fallback .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.9) contrast(0.92); }
     :root[data-theme="dark"] .map-container { background: #1b1e22; }
     :root[data-theme="dark"] .leaflet-control-zoom { background: rgba(29, 33, 38, 0.92) !important; border-color: var(--border) !important; }
     :root[data-theme="dark"] .leaflet-control-zoom a { color: var(--text) !important; }
@@ -1478,7 +1460,7 @@
     .bloom-bar button:hover { background: var(--bg-dark); }
     .bloom-bar button.x { border: none; background: transparent; font-size: 18px; line-height: 1; padding: 3px 9px; color: var(--text-light); }
     .cluster-hint { margin-right: auto; font-size: 12px; color: var(--text-muted); align-self: center; }
-    @media (max-width: 1100px) { .bloom-bar { left: calc(50% + 110px); } } /* clear of the status pill at bottom-left */
+    @media (max-width: 1400px) { .bloom-bar { bottom: 80px; } } /* sits above the status pill instead of under it */
     @media (max-width: 600px) { .bloom-bar .sub { display: none; } .bloom-bar { bottom: 150px; left: 50%; } }
     @media (prefers-reduced-motion: reduce) {
       .bloom-pin, .bloom-more, .bloom-veil, .bloom-lines line, .bloom-bar { transition: none; }
@@ -1503,7 +1485,7 @@
     .tour-hl { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 10px; animation: tourPulse 1.6s ease-in-out infinite; }
     @keyframes tourPulse { 50% { outline-offset: 6px; } }
     :root[data-theme="dark"] .tour-hl { outline-color: #9fc5bf; }
-    :root[data-theme="dark"] .map-labels { opacity: 0.72; } /* inverted labels glare a little on the dark map */
+    :root[data-theme="dark"] .map-labels { opacity: 0.9; }
     @media (prefers-reduced-motion: reduce) { .tour-hl { animation: none; } }
     @media (max-width: 600px) { .tour { left: 12px !important; right: 12px; width: auto; top: auto !important; bottom: 16px; } }
 
@@ -1588,7 +1570,7 @@
     .ci-row input, .ci-row textarea { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
     :root[data-theme="dark"] .tg-msg.mine { background: var(--primary); }
     body.presenting .tg-panel { display: none !important; }
-    @media (max-width: 1100px) { .tg-panel { top: 150px; bottom: 70px; } }
+    @media (max-width: 1100px) { .tg-panel { bottom: 70px; } }
     @media (max-width: 600px) { .tg-panel { left: 56px; right: 8px; top: 148px; bottom: 8px; width: auto; max-width: none; } body.tg-open .fab { display: none; } }
 
     /* ===== Round 8: clearer navigation ===== */
@@ -1676,7 +1658,6 @@
       .nav-btn { flex: 1; width: auto; height: 50px; }
       .nav-more { margin-top: 0; }
       .floating-header-left { left: 12px; right: 12px; top: 12px; }
-      .floating-header-right { left: 12px; top: 68px; right: auto; }
       .view-pill { top: 68px; right: 12px; }
       .tools-panel, .list-panel, .tg-panel { left: 8px; right: 8px; top: 118px; bottom: 66px; width: auto; max-width: none; min-width: 0; }
       .more-panel { width: auto; max-height: none; }
@@ -1784,17 +1765,12 @@
     .quick-actions .chip-link { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 8px; border-radius: 10px; font-size: 13px; text-align: center; white-space: nowrap; }
 
     /* header: the common action stands alone as a real button */
-    .floating-header-right { background: transparent; border: none; box-shadow: none; backdrop-filter: none; padding: 0; top: 20px; }
-    .floating-header-right .header-button { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 12px 18px; font-weight: 600; box-shadow: 0 4px 16px var(--shadow-lg); }
-    .floating-header-right .header-button:hover { filter: brightness(1.12); }
     :root[data-theme="dark"] .floating-header-right .header-button { background: #3b5b57; }
-    .view-pill { top: 78px; }
+    .view-pill { top: 26px; }
 
     /* toasts above the bottom bar on phones, never over the panels' action areas */
     @media (max-width: 600px) {
       .toasts { bottom: 74px; }
-      .floating-header-right { top: 68px; left: 12px; right: auto; }
-      .floating-header-right .header-button { padding: 8px 14px; }
       .view-pill { top: 68px; right: 12px; }
       .list-panel, .tg-panel, .more-panel { width: auto; max-width: none; }
     }
@@ -1841,6 +1817,67 @@
     .chip .ico, .chip-link .ico, .btn .ico, .today-h .ico, .tg-chip .ico, .list-flag .ico { margin-right: 1px; }
     .insight-icon .ico { width: 20px; height: 20px; }
     h2 .ico, h3 .ico { color: var(--text-light); margin-right: 4px; }
+
+    /* ===== Round 12: reach-out buttons, sorting, list avatars, placing by name ===== */
+    /* at in-between zoom levels tile edges showed as a pale grid: overlap them by half a pixel and don't add their colours */
+    .leaflet-container img.leaflet-tile { mix-blend-mode: normal; }
+    .leaflet-tile-container img.leaflet-tile { width: 256.5px !important; height: 256.5px !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .leaflet-bottom.leaflet-right .leaflet-control-zoom { margin: 0 26px 84px 0; }
+    .contact-panel .panel-header h3 { flex: 1; }
+    .profile-place { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .reach-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .reach { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-light); color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; }
+    .reach:hover { background: var(--border-light); }
+    .reach .ico { width: 19px; height: 19px; }
+    .today-secondary a.tg-link { text-decoration: none; }
+    .today-h-note { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+    .sort-invite { margin: 12px 14px 4px; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-light); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .sort-invite strong { font-size: 14px; color: var(--text); }
+    .sort-invite span { font-size: 12.5px; color: var(--text-light); line-height: 1.45; }
+    .sort-invite .btn { margin-top: 4px; }
+    .sort-nudge { display: flex; align-items: center; gap: 8px; margin: 0 14px 8px; padding: 6px 6px 6px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border-light); font-size: 12.5px; color: var(--text-light); }
+    .sort-nudge[hidden] { display: none; }
+    .sort-nudge span { flex: 1; }
+    .nudge-x { border: none; background: transparent; color: var(--text-muted); cursor: pointer; padding: 4px 8px; font: inherit; border-radius: 6px; }
+    .nudge-x:hover { background: var(--border-light); color: var(--text); }
+    .sort-dialog { width: min(480px, 100%); }
+    #sortBody:focus { outline: none; }
+    .sort-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .sort-head h2 { margin: 0; }
+    .sort-count { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .sort-progress { height: 4px; border-radius: 2px; background: var(--border-light); margin: 12px 0 16px; overflow: hidden; }
+    .sort-progress span { display: block; height: 100%; background: var(--accent); transition: width 0.2s ease; }
+    .sort-card { text-align: center; min-height: 196px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+    .sort-card .avatar-initials-large { margin-bottom: 8px; }
+    .sort-card h3 { font-size: 20px; color: var(--text); overflow-wrap: anywhere; }
+    .sort-card p { font-size: 13px; color: var(--text-light); overflow-wrap: anywhere; }
+    .sort-card .sort-notes { color: var(--text-muted); font-style: italic; }
+    .sort-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .sort-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border); border-top: 4px solid var(--tier); background: var(--bg-light); color: var(--text); font: inherit; cursor: pointer; }
+    .sort-choice:hover { background: var(--border-light); }
+    .sort-choice strong { font-size: 13px; }
+    .sort-choice span { font-size: 11px; color: var(--text-muted); }
+    .sort-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: 12.5px; color: var(--text-light); }
+    .sort-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
+    .sort-foot .hint { flex: 1; text-align: center; }
+    .sort-foot > .btn:first-child:last-child { margin-left: auto; }
+    .sort-done { text-align: center; padding: 24px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text-light); }
+    .sort-done .ico { width: 34px; height: 34px; }
+    .sort-done strong { font-size: 18px; color: var(--text); }
+    .list-avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--border-light); color: var(--text-light); font-size: 12px; font-weight: 600; }
+    .list-avatar.tiered { box-shadow: inset 0 0 0 2.5px var(--ring); color: var(--text); }
+    .list-row .list-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .list-row .list-flags { margin-left: auto; }
+    .list-letter { position: sticky; top: 0; z-index: 1; padding: 4px 16px; font-size: 11px; font-weight: 700; color: var(--text-muted); background: var(--bg-light); border-bottom: 1px solid var(--border-light); }
+    .place-bar { flex-direction: column; align-items: stretch; gap: 8px; width: min(460px, calc(100vw - 32px)); }
+    .place-top { display: flex; align-items: center; gap: 10px; }
+    .place-top .place-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .place-form { display: flex; gap: 6px; }
+    .place-form input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.95); color: #1f2226; font: inherit; font-size: 14px; }
+    .place-spots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .place-bar .place-spots button { border-radius: 14px; padding: 4px 11px; font-weight: 500; }
+    .place-msg { font-size: 12px; opacity: 0.78; }
 
     /* ===== Round 11: palette, journal search, small refinements ===== */
     .search-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 1px solid var(--border); background: var(--bg-light); color: var(--text-muted); border-radius: 6px; padding: 1px 6px; font: inherit; font-size: 11px; cursor: pointer; }
@@ -1912,7 +1949,8 @@
 </head>
 
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cake" viewBox="0 0 24 24"><path d="M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M3 21h18"/><path d="M5 16.5c2 1.4 3 1.4 5 0s3-1.4 5 0 3 1.4 4 .4"/><path d="M12 12V9.5"/><path d="M12 7c-1-.9-1-2 0-3.2 1 1.2 1 2.3 0 3.2Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1Z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-4.9A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="m14.5 6.5 3 3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.7.2 4.5 2.4 4.5 5.8"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.2 4.5 4.8 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.7-2.9 1.7-3.9.2 1.2.8 1.9 1.5 2.2C10.3 7.2 11 4.8 12 2.5Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18H7Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-12"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3Z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8c-2.5 0-4-1-4-2.5S9.5 3 11 4s1 4 1 4Zm0 0c2.5 0 4-1 4-2.5S14.5 3 13 4s-1 4-1 4Z"/></symbol></defs></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cake" viewBox="0 0 24 24"><path d="M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M3 21h18"/><path d="M5 16.5c2 1.4 3 1.4 5 0s3-1.4 5 0 3 1.4 4 .4"/><path d="M12 12V9.5"/><path d="M12 7c-1-.9-1-2 0-3.2 1 1.2 1 2.3 0 3.2Z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1 5.1-2.1Z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-4.9A8.5 8.5 0 1 1 21 11.5Z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="m14.5 6.5 3 3"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.7.2 4.5 2.4 4.5 5.8"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 1-2Z"/><path d="M8 9h8M8 12.5h5"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c.8 3.2 4.5 4.8 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.7-2.9 1.7-3.9.2 1.2.8 1.9 1.5 2.2C10.3 7.2 11 4.8 12 2.5Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5 4 4 0 0 1 17.5 18H7Z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z"/></symbol><symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-8M12 20V5M18 20v-12"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.6 1 1.3 1 2.1h5c0-.8.3-1.5 1-2.1A6 6 0 0 0 12 3Z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8"/><path d="M12 8v12"/><path d="M12 8c-2.5 0-4-1-4-2.5S9.5 3 11 4s1 4 1 4Zm0 0c2.5 0 4-1 4-2.5S14.5 3 13 4s-1 4-1 4Z"/></symbol></defs></svg>
   <div class="app">
     <!-- Main navigation: a labelled rail on the left (a tab bar along the bottom on phones) -->
     <nav class="left-toolbar" aria-label="Main">
@@ -1953,10 +1991,6 @@
       </div>
     </div>
 
-    <!-- Floating Top Right Panel -->
-    <div class="floating-header-right">
-      <button id="addContactBtn" class="header-button">+ Add Contact</button>
-    </div>
     <button id="heatBtn" class="view-pill" aria-pressed="false" title="Show where your people cluster, as a heatmap"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg> Heatmap</button>
 
     <!-- "More": everything that isn't a place you visit every day, grouped by what it is for -->
@@ -1994,6 +2028,7 @@
           <button id="placeQueueBtn" class="tool-btn" title="Walk through contacts that have no pin and click the map for each">Place unpinned</button>
           <button id="locateMissingBtn" class="tool-btn" title="Look up pins from addresses and cities">Locate from addresses</button>
           <button id="dupBtn" class="tool-btn">Find duplicates</button>
+          <button id="sortTiersBtn" class="tool-btn" title="Go through people with no tier, one key each">Sort into tiers</button>
         </div>
       </div>
 
@@ -2104,6 +2139,7 @@
     </div>
     <div id="todayPane" class="today-pane"></div>
     <div id="everyonePane" class="everyone-pane">
+    <div id="sortNudge" class="sort-nudge" hidden></div>
     <div class="list-filters">
       <div class="chip-row" aria-label="Needs attention">
         <button id="birthdayBtn" class="chip" aria-pressed="false" title="Birthdays in the next 30 days"><svg class="ico" aria-hidden="true"><use href="#i-cake"/></svg> Birthdays</button>
@@ -2194,7 +2230,18 @@
     <span>Fewer</span><i class="heat-bar"></i><span>More</span>
   </div>
 
-  <div id="placeBar" class="place-bar" role="status"></div>
+  <div id="placeBar" class="place-bar"></div>
+
+  <div id="sortModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sortTitle">
+    <div class="dialog sort-dialog">
+      <div class="sort-head">
+        <div><h2 id="sortTitle">Sort your people</h2><p id="sortCount" class="sort-count" aria-live="polite"></p></div>
+        <button type="button" class="btn icon-btn" id="closeSort" aria-label="Close" title="Close (Esc)">✕</button>
+      </div>
+      <div class="sort-progress" aria-hidden="true"><span id="sortBar"></span></div>
+      <div id="sortBody" tabindex="-1"></div>
+    </div>
+  </div>
 
   <div id="feedbackModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
     <div class="dialog account-dialog">
@@ -2594,8 +2641,11 @@
       US_STATE_LOOKUP[fold(m[2])] = pt;
     });
 
-    // Area code -> metro centre (covers the busiest US metros)
+    // Area code -> metro centre (covers the busiest US metros). METRO_NAMES is filled from the two lists below, in order.
     const AREA_CODES = {};
+    const METRO_NAMES = {};
+    const US_METROS = 'New York|Long Island|Westchester|Newark|Rochester|Syracuse|Buffalo|Albany|Binghamton|Boston|Providence|New Haven|Hartford|New Hampshire|Portland, Maine|Burlington|Philadelphia|Pittsburgh|Washington DC|Baltimore|Blacksburg|Richmond|Norfolk|Atlanta|Miami|Orlando|Tampa|Jacksonville|Chicago|Detroit|Cleveland|Columbus|Cincinnati|Minneapolis|Milwaukee|Houston|Dallas|Austin|San Antonio|Denver|Phoenix|Las Vegas|Salt Lake City|Seattle|Portland, Oregon|San Francisco|Oakland|San Jose|Palo Alto|Santa Rosa|Santa Cruz|Chico|Los Angeles|Pasadena|Bakersfield|San Diego|Orange County|Sacramento|Fresno|Lafayette|New Orleans|Huntsville|Nashville|Memphis|Louisville|Kansas City|St. Louis|Oklahoma City|Honolulu|Anchorage'.split('|');
+    const ES_METROS = 'A Coruña|Vigo|Ourense|Lugo|Madrid|Barcelona|Valencia|Seville'.split('|');
     [
       ['212 646 917 347 718 929 332', 40.7128, -74.006], ['631 516', 40.7891, -73.1350], ['914', 41.0339, -73.7629],
       ['201 973', 40.7357, -74.1724], ['585', 43.1566, -77.6088], ['315', 43.0481, -76.1474],
@@ -2621,13 +2671,14 @@
       ['901', 35.1495, -90.049], ['502', 38.2527, -85.7585], ['816', 39.0997, -94.5786],
       ['314', 38.627, -90.1994], ['405', 35.4676, -97.5164], ['808', 21.3069, -157.8583],
       ['907', 61.2181, -149.9003],
-    ].forEach(([codes, lat, lng]) => codes.split(' ').forEach((c) => { AREA_CODES[c] = [lat, lng]; }));
+    ].forEach(([codes, lat, lng], i) => { METRO_NAMES[`${lat},${lng}`] = US_METROS[i]; codes.split(' ').forEach((c) => { AREA_CODES[c] = [lat, lng]; }); });
 
     // Spanish landline prefixes -> city
     const ES_PREFIXES = [
       ['981', 43.3623, -8.4115], ['986', 42.2406, -8.7207], ['988', 42.3358, -7.8639], ['982', 43.0097, -7.5567],
       ['91', 40.4168, -3.7038], ['93', 41.3851, 2.1734], ['96', 39.4699, -0.3763], ['95', 37.3891, -5.9845],
     ];
+    ES_PREFIXES.forEach(([, lat, lng], i) => { METRO_NAMES[`${lat},${lng}`] = ES_METROS[i]; });
 
     function parsePhone(raw) {
       const s = clean(raw);
@@ -3052,19 +3103,62 @@
     // What needs doing today: birthdays this week (not yet wished) and tiered people overdue for a catch-up, most overdue first
     function buildToday(people, now = new Date()) {
       const byName = (a, b) => a.p.name.localeCompare(b.p.name);
-      const birthdays = []; const catchUp = [];
+      const birthdays = []; const catchUp = []; const never = [];
+      const day = ymd(now);
+      const shuffle = (id) => { let h = 0; for (const c of day + id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
       people.forEach((p) => {
         const n = nextBirthday(p, now);
         if (n && n.days <= 7 && p.wishedYear !== n.year) birthdays.push({ p, n });
         if (needsCatchUp(p, now)) {
           const d = daysSince(p.lastContacted, now);
-          catchUp.push({ p, days: d, over: d === null ? 99999 : d - CATCH_UP_DAYS[p.tier] });
+          if (d === null) never.push({ p, days: null, key: shuffle(p.id) });
+          else catchUp.push({ p, days: d, over: d - CATCH_UP_DAYS[p.tier] });
         }
       });
       birthdays.sort((a, b) => a.n.days - b.n.days || byName(a, b));
       catchUp.sort((a, b) => b.over - a.over || byName(a, b));
-      return { birthdays, catchUp };
+      never.sort((a, b) => a.p.tier - b.p.tier || a.key - b.key);
+      return { birthdays, catchUp, hello: never.slice(0, 3), helloTotal: never.length };
     }
+    // ---- reaching people ----
+    const DIAL_BY_CC = Object.fromEntries(DIAL.map(([code, cc]) => [cc, code]));
+    // Digits for a wa.me link (international, without "+"), or null when the number is too ambiguous to trust,
+    // or is a Spanish landline (no WhatsApp, no texts).
+    function waNumber(p) {
+      const raw = clean(p && p.phone); if (!raw) return null;
+      const parsed = parsePhone(raw);
+      let digits;
+      if (/^(\+|00)/.test(raw)) digits = raw.replace(/\D/g, '').replace(/^00/, '');
+      else {
+        if (!parsed) return null;
+        // a number with no "+" is only trusted when the contact's country agrees with the guess, or isn't known
+        const cc = countryCodeFromName(p.country);
+        if (cc && cc !== parsed.cc) return null;
+        digits = DIAL_BY_CC[parsed.cc] + parsed.national;
+      }
+      if (parsed && parsed.cc === 'ES' && !/^[67]/.test(parsed.national)) return null;
+      return digits.length >= 8 && digits.length <= 15 ? digits : null;
+    }
+    const isLandline = (p) => { const n = parsePhone(p && p.phone); return !!n && n.cc === 'ES' && !/^[67]/.test(n.national); };
+
+    // A place a person would recognise, instead of coordinates
+    function placeName(p) {
+      const city = clean(p.city), region = clean(p.region), country = clean(p.country);
+      if (city) return [city, country && fold(country) !== fold(city) ? country : ''].filter(Boolean).join(', ');
+      if (p.geoSource === 'area-code') {
+        const metro = METRO_NAMES[`${p.lat},${p.lng}`];
+        if (metro) return `${metro} area`;
+      }
+      return [region, country].filter(Boolean).join(', ');
+    }
+
+    // Who to show in the "sort into tiers" walk-through: the people we know most about come first
+    function tierQueue(people, skipped = new Set()) {
+      const score = (p) => (p.birthday ? 3 : 0) + (p.lastContacted ? 3 : 0) + (p.phone ? 2 : 0) + (p.email ? 1 : 0) + (p.notes ? 1 : 0);
+      return people.filter((p) => !p.tier && !skipped.has(p.id))
+        .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+    }
+
     // the size a photo is shrunk to (fits inside max x max, never enlarged)
     function fitWithin(w, h, max) {
       const k = Math.min(1, max / Math.max(w, h));
@@ -3350,33 +3444,40 @@
           zoomDelta: 1,
           scrollWheelZoom: false, // replaced by smoothWheelZoom
           maxZoom: 18,
-          zoomControl: true,
+          zoomControl: false, // added below, bottom right, where nothing covers it
           maxBounds: WORLD_BOUNDS,
           maxBoundsViscosity: 1.0,
         });
         this.updateMinZoom();
+        if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) L.control.zoom({ position: 'bottomright' }).addTo(this.map);
 
         // Esri's light-grey canvas: place names in English, a calm look, and no API key (CARTO's free style now needs
         // one; OpenStreetMap's own tiles label every country in its local language). It's a free legacy service, so
         // if its tiles stop answering we fall back to OpenStreetMap.
         const ESRI = 'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/';
         const esriOpts = { maxNativeZoom: 16, maxZoom: 18, noWrap: true, bounds: WORLD_BOUNDS };
-        const baseLayer = L.tileLayer(`${ESRI}World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
-          ...esriOpts, attribution: 'Tiles © Esri, HERE, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors',
-        });
-        const labelLayer = L.tileLayer(`${ESRI}World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, { ...esriOpts, zIndex: 3, className: 'map-labels' });
+        const tiles = (name, extra) => L.tileLayer(`${ESRI}${name}/MapServer/tile/{z}/{y}/{x}`, { ...esriOpts, ...extra });
+        const credit = { attribution: 'Tiles © Esri, HERE, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors' };
+        this.basemaps = {
+          light: [tiles('World_Light_Gray_Base', credit), tiles('World_Light_Gray_Reference', { zIndex: 3, className: 'map-labels' })],
+          dark: [tiles('World_Dark_Gray_Base', credit), tiles('World_Dark_Gray_Reference', { zIndex: 3, className: 'map-labels' })],
+        };
         const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '© OpenStreetMap contributors', maxZoom: 18, noWrap: true, bounds: WORLD_BOUNDS,
         });
         let tilesOk = 0; let tilesBad = 0;
-        baseLayer.on('tileload', () => { tilesOk++; });
-        baseLayer.on('tileerror', () => {
-          if (++tilesBad >= 4 && !tilesOk && !this.map.hasLayer(osmLayer)) {
-            this.map.removeLayer(baseLayer); this.map.removeLayer(labelLayer); osmLayer.addTo(this.map);
-          }
+        Object.values(this.basemaps).forEach(([base]) => {
+          base.on('tileload', () => { tilesOk++; });
+          base.on('tileerror', () => {
+            if (++tilesBad >= 4 && !tilesOk && !this.map.hasLayer(osmLayer)) {
+              Object.values(this.basemaps).flat().forEach((l) => this.map.removeLayer(l));
+              this.basemaps = null;
+              this.map.getContainer().classList.add('osm-fallback'); // dark mode inverts these by CSS
+              osmLayer.addTo(this.map);
+            }
+          });
         });
-        baseLayer.addTo(this.map);
-        labelLayer.addTo(this.map);
+        this.useBasemap();
 
         // No disableClusteringAtZoom, no spiderfy: contacts that share one coordinate (people known only by country)
         // stay in a cluster, and clicking any cluster opens a card listing who is in it, without moving the map.
@@ -3438,6 +3539,13 @@
         });
       }
 
+      // show the light or dark tiles to match the theme
+      useBasemap() {
+        if (!this.map || !this.basemaps) return;
+        const mode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        Object.entries(this.basemaps).forEach(([name, layers]) => layers.forEach((l) => (name === mode ? l.addTo(this.map) : this.map.removeLayer(l))));
+      }
+
       // Leaflet gives markers role=button and focus but no name. Give each pin the person's name and each bubble its count.
       labelMarkers() {
         clearTimeout(this.labelTimer);
@@ -3480,7 +3588,6 @@
         $('statusPill').addEventListener('click', (e) => { if (e.target.closest('[data-act="backup"]')) this.exportToJSON(); });
         click('locateMissingBtn', () => this.locateMissing());
         click('fitAllBtn', () => this.fitToPins());
-        click('addContactBtn', () => this.showAddContactModal());
         click('fab', (e) => { e.stopPropagation(); this.onFab(); });
         $('fabMenu').addEventListener('click', (e) => this.onFabMenu(e));
         click('toggleHeatmapBtn', () => this.toggleHeatmap());
@@ -3579,12 +3686,21 @@
         $('tour').addEventListener('click', (e) => this.onTourClick(e));
         on('bulkTier', 'change', (e) => { this.bulkTier(e.target.value); e.target.value = ''; });
         $('dupBody').addEventListener('click', (e) => this.onDupClick(e));
+        $('sortModal').addEventListener('click', (e) => this.onSortClick(e));
+        click('sortTiersBtn', () => this.openSort());
+        $('sortNudge').addEventListener('click', (e) => {
+          const act = e.target.closest('[data-nudge]')?.dataset.nudge;
+          if (act === 'sort') this.openSort();
+          else if (act === 'off') { try { localStorage.setItem('orbita-sort-nudge', '"off"'); } catch (err) { /* ignore */ } $('sortNudge').hidden = true; }
+        });
         $('dupModal').addEventListener('click', (e) => { if (e.target.id === 'dupModal') this.closeModal('dupModal'); });
         $('placeBar').addEventListener('click', (e) => {
           const act = e.target.closest('[data-act]')?.dataset.act;
           if (act === 'skip') this.advancePlacing(1);
           else if (act === 'stop') this.endPlacing();
+          else if (act === 'spot') { const spot = this.spots[+e.target.closest('[data-i]').dataset.i]; if (spot) this.applyPlace(spot); }
         });
+        $('placeBar').addEventListener('submit', (e) => { e.preventDefault(); this.placeByName($('placeInput').value); });
 
         [1, 2, 3].forEach((n) => click(`filterTier${n}Btn`, () => this.applyTierFilter(n)));
         click('clearTierFilterBtn', () => this.clearFilters());
@@ -3643,10 +3759,6 @@
 
         // Delegated: side panel + list
         $('contactPanel').addEventListener('click', (e) => this.onPanelClick(e));
-        $('contactPanel').addEventListener('dblclick', (e) => {
-          const el = e.target.closest('[data-edit]');
-          if (el) this.startEdit(this.activePanelId, el.dataset.edit, el);
-        });
         $('clusterCard').addEventListener('click', (e) => this.onClusterCardClick(e));
         $('clusterCard').addEventListener('mouseenter', () => clearTimeout(this.peekHide));
         $('clusterCard').addEventListener('mouseleave', () => this.scheduleCardHide());
@@ -3674,6 +3786,15 @@
         if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('palette').hidden) this.openPalette(); else this.closePalette(); return; }
         if (!$('palette').hidden) { if (e.key === 'Escape') { e.preventDefault(); this.closePalette(); } return; }
         if (e.key === 'Tab') { this.trapTab(e); return; }
+        if ($('sortModal').classList.contains('open') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          if (e.key === 'Escape') this.closeModal('sortModal');
+          else if (e.repeat) return;
+          else if (['1', '2', '3'].includes(e.key)) this.sortChoose(+e.key);
+          else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowRight') this.sortSkip();
+          else if (e.key === 'Backspace' || e.key === 'ArrowLeft') this.sortBack();
+          else return;
+          e.preventDefault(); return;
+        }
         const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
         if (e.key === '/' && !typing) { e.preventDefault(); $('searchInput').focus(); return; }
         const calm = !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('.modal.open') && $('lightbox').hidden;
@@ -3747,7 +3868,7 @@
         el.innerHTML = shown.length
           ? shown.map((p) => `<button class="search-result" role="option" data-id="${esc(p.id)}">
               <span class="list-main"><span class="list-name">${p.tier ? `<span class="tier-dot" style="background:${TIER_COLORS[p.tier]}"></span>` : ''}${esc(p.name)}</span>
-              <span class="list-sub">${esc([p.country, ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · '))}</span></span>
+              <span class="list-sub">${esc([placeName(p), ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · '))}</span></span>
               ${hasCoords(p) ? '' : '<span class="list-flag">no pin</span>'}</button>`).join('')
             + (matches.length > shown.length ? `<div class="search-more">+${matches.length - shown.length} more: press Enter to show them all on the map</div>` : '')
           : '<div class="search-empty">No contacts match.</div>';
@@ -3866,6 +3987,7 @@
           A('Back up my contacts (JSON)', 'check', () => this.exportToJSON(), 'download save export'),
           A('Export contacts as CSV', 'check', () => this.exportToCSV(), 'download spreadsheet'),
           signed && A('Export my journal (Markdown)', 'book', () => this.exportJournal(), 'download memories'),
+          A('Sort people into tiers', 'target', () => this.openSort(), 'close friends acquaintances organise triage'),
           A('Find duplicate contacts', 'users', () => $('dupBtn').click(), 'merge clean'),
           A('Place contacts that have no pin', 'pin', () => $('placeQueueBtn').click(), 'unpinned locate'),
           A('Show analytics', 'bars', () => this.showAnalytics(), 'stats insights charts'),
@@ -3896,7 +4018,7 @@
         this.paletteHelp = false;
         const acts = this.paletteActions().map((a) => ({ a, s: q ? Math.max(scoreMatch(q, a.label), scoreMatch(q, a.keys) - 15) : 1 })).filter((x) => x.s >= 0).sort((x, y) => y.s - x.s);
         const people = !q ? [] : this.people.map((p) => {
-          const s = Math.max(scoreMatch(q, p.name), scoreMatch(q, p.company) - 10, scoreMatch(q, p.email) - 10, scoreMatch(q, (p.tags || []).join(' ')) - 20, scoreMatch(q, [p.city, p.country].filter(Boolean).join(' ')) - 25, scoreMatch(q, p.notes) - 35);
+          const s = Math.max(scoreMatch(q, p.name), scoreMatch(q, p.company) - 10, scoreMatch(q, p.email) - 10, scoreMatch(q, (p.tags || []).join(' ')) - 20, scoreMatch(q, [placeName(p), p.city, p.country].filter(Boolean).join(' ')) - 25, scoreMatch(q, p.notes) - 35);
           return { p, s };
         }).filter((x) => x.s >= 0).sort((x, y) => y.s - x.s || x.p.name.localeCompare(y.p.name)).slice(0, 8);
         if (people.length) items.push({ h: 'People' }, ...people.map(({ p }) => ({ person: p })));
@@ -3908,7 +4030,7 @@
         $('paletteList').innerHTML = items.length ? items.map((it) => {
           if (it.h) return `<div class="palette-h" role="presentation">${esc(it.h)}</div>`;
           const id = `pal-${n++}`;
-          if (it.person) { const p = it.person; return `<button class="palette-item" role="option" id="${id}" data-i="${n - 1}" aria-selected="false">${ico('user')}<span class="pi-main">${esc(p.name)}<span class="pi-sub">${esc([p.company, p.country].filter(Boolean).join(' · '))}</span></span></button>`; }
+          if (it.person) { const p = it.person; return `<button class="palette-item" role="option" id="${id}" data-i="${n - 1}" aria-selected="false">${ico('user')}<span class="pi-main">${esc(p.name)}<span class="pi-sub">${esc([p.company, placeName(p)].filter(Boolean).join(' · '))}</span></span></button>`; }
           return `<button class="palette-item" role="option" id="${id}" data-i="${n - 1}" aria-selected="false">${ico(it.act.icon)}<span class="pi-main">${esc(it.act.label)}</span>${it.act.key ? `<span class="pi-key"><kbd>${esc(it.act.key)}</kbd></span>` : ''}</button>`;
         }).join('') : `<div class="palette-empty">Nothing matches “${esc(q)}”.</div>`;
         this.setPaletteIndex(0);
@@ -3952,7 +4074,10 @@
 
       // first time People opens: Today if there is something to do, otherwise Everyone; after that, whatever you last chose
       syncListTab() {
-        if (!this.listTab) this.listTab = readJson('orbita-list-tab') || (this.todayCounts().total ? 'today' : 'all');
+        if (!this.listTab) {
+          const d = this.todayCounts();
+          this.listTab = readJson('orbita-list-tab') || (d.total || d.hello.length || this.people.filter((p) => !p.tier).length >= 5 ? 'today' : 'all');
+        }
         const today = this.listTab === 'today';
         $('todayPane').hidden = !today; $('everyonePane').hidden = today;
         $('listSelectBtn').hidden = today;
@@ -3972,22 +4097,35 @@
         const d = this.todayCounts(); const box = $('todayPane');
         const dot = (p) => (p.tier ? `<span class="tier-dot" style="background:${TIER_COLORS[p.tier]}" title="${esc(TIER_LABELS[p.tier])}"></span>` : '');
         const row = (p, sub, primary, secondary) => `<div class="today-row" data-id="${esc(p.id)}"><button class="today-main" data-t="open"><span class="today-name">${dot(p)}${esc(p.name)}</span><span class="today-sub">${esc(sub)}</span></button><span class="today-primary">${primary}</span><span class="today-secondary">${secondary}</span></div>`;
-        const chatBtn = (p) => (this.cloudEnabled() && p.email ? '<button class="tg-link" data-t="chat" title="Message them in Chats">Message</button>' : '');
+        const chatBtn = (p) => {
+          const r = this.reachLinks(p)[0];
+          return (r ? `<a class="tg-link" data-t="reach" href="${esc(r.href)}"${r.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${r.label}</a>` : '')
+            + (this.tgSignedIn() && p.email ? '<button class="tg-link" data-t="chat" title="Message them in Chats">Chat</button>' : '');
+        };
         let html = '';
         if (d.unread || d.invites) {
           const bits = [d.unread ? `${d.unread} unread message${d.unread === 1 ? '' : 's'}` : '', d.invites ? `${d.invites} invitation${d.invites === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
           html += `<div class="today-note"><span>${ico('chat')} ${esc(bits)}</span><button class="chip done" data-t="messages">Open chats</button></div>`;
         }
+        const untiered = this.people.filter((p) => !p.tier).length;
+        const toSort = untiered >= 5 && untiered > this.people.length / 4;
+        if (toSort) {
+          html += `<div class="sort-invite"><strong>${untiered} people aren't sorted yet</strong><span>Reminders only work for people you've put in a tier. It's one key per person.</span><button class="btn btn-primary" data-t="sort">Sort them</button></div>`;
+        }
         if (d.birthdays.length) {
           html += `<div class="today-h"><span>${ico('cake')} Birthdays</span></div>` + d.birthdays.map(({ p, n }) =>
             row(p, `${prettyBirthday(p.birthday)}${n.age ? ` · turns ${n.age}` : ''} · ${birthdayLabel(n.days)}`, '<button class="chip done" data-t="wished" title="Mark the birthday as done and log contact">' + ico('check') + ' Done</button>', chatBtn(p))).join('');
         }
+        const person = ({ p, days }) => row(p, days === null ? [TIER_LABELS[p.tier], placeName(p)].filter(Boolean).join(' · ') : `Last contact ${agoLabel(days)}`,
+          '<button class="chip done" data-t="done" title="Log that you were in touch today">' + ico('check') + ' Contacted</button>', `${chatBtn(p)}<button class="tg-link" data-t="later" title="Hide for a week">Later</button>`);
         if (d.catchUp.length) {
           const shown = d.catchUp.slice(0, 8);
-          html += `<div class="today-h"><span>${ico('clock')} Catch up</span>${d.catchUp.length > shown.length ? `<button class="tg-link" data-t="all-catchup">See all ${d.catchUp.length}</button>` : ''}</div>` + shown.map(({ p, days }) =>
-            row(p, days === null ? 'Never contacted' : `Last contact ${agoLabel(days)}`, '<button class="chip done" data-t="done" title="Log that you were in touch today">' + ico('check') + ' Contacted</button>', `${chatBtn(p)}<button class="tg-link" data-t="later" title="Hide for a week">Later</button>`)).join('');
+          html += `<div class="today-h"><span>${ico('clock')} Catch up</span>${d.catchUp.length > shown.length ? `<button class="tg-link" data-t="all-catchup">See all ${d.catchUp.length}</button>` : ''}</div>` + shown.map(person).join('');
         }
-        if (!d.total) html += '<div class="today-empty"><strong>' + ico('spark') + ' You\'re all caught up</strong>No birthdays this week and nobody overdue.<br>Tier your closest people in Everyone and they will show up here when it is time to get in touch.</div>';
+        if (d.hello.length) {
+          html += `<div class="today-h"><span>${ico('spark')} Say hello</span><span class="today-h-note">${d.helloTotal} not logged yet</span></div>` + d.hello.map(person).join('');
+        }
+        if (!d.total && !d.hello.length && !toSort) html += '<div class="today-empty"><strong>' + ico('spark') + ' You\'re all caught up</strong>No birthdays this week and nobody overdue.</div>';
         const unpinned = this.people.filter((p) => !hasCoords(p)).length;
         html += '<div class="today-foot"><button class="chip" data-t="near">' + ico('compass') + ' Who is near me?</button>' + (unpinned ? `<button class="chip" data-t="unpinned">${ico('pin')} Place ${unpinned} unpinned</button>` : '') + '</div>';
         $('listCount').textContent = d.total ? `${d.total} thing${d.total === 1 ? '' : 's'} to do` : 'Nothing due';
@@ -4000,7 +4138,9 @@
         const el = e.target.closest('[data-t]'); if (!el) return;
         const act = el.dataset.t; const rowEl = el.closest('.today-row');
         const p = rowEl && this.people.find((x) => x.id === rowEl.dataset.id);
-        if (act === 'open' && p) this.openContact(p);
+        if (act === 'reach') { this.askReached(p); return; }
+        if (act === 'sort') this.openSort();
+        else if (act === 'open' && p) this.openContact(p);
         else if (act === 'done' && p) this.withUndo(`Logged contact with ${p.name}`, () => { p.lastContacted = todayStr(); });
         else if (act === 'wished' && p) { const n = nextBirthday(p); this.withUndo(`Birthday done for ${p.name}`, () => { p.wishedYear = n ? n.year : null; p.lastContacted = todayStr(); }); }
         else if (act === 'later' && p) { const d = new Date(); d.setDate(d.getDate() + 7); this.withUndo(`${p.name} will come back next week`, () => { p.snoozedUntil = ymd(d); }); }
@@ -5028,6 +5168,7 @@
         const dark = this.theme === 'dark' || (this.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         $('themeBtn').textContent = `Theme: ${THEME_LABELS[this.theme]}`;
+        this.useBasemap();
         if (save) { try { localStorage.setItem(THEME_KEY, JSON.stringify(this.theme)); } catch (e) { /* ignore */ } }
       }
 
@@ -5052,7 +5193,7 @@
         if (!this.currentSearchQuery) return true;
         const haystack = fold([
           p.name, p.email, p.phone, p.address, p.city, p.region, p.country, p.company, p.website,
-          p.occupation, p.notes, p.instagram, (p.tags || []).join(' '), (p.altEmails || []).join(' '),
+          p.occupation, p.notes, p.instagram, (p.tags || []).join(' '), (p.altEmails || []).join(' '), placeName(p),
         ].filter(Boolean).join(' '));
         return this.currentSearchQuery.split(/\s+/).every((word) => haystack.includes(word));
       }
@@ -5086,7 +5227,7 @@
       pinTipHtml(id) {
         const p = this.people.find((x) => x.id === id);
         if (!p) return '';
-        const second = [p.tier ? `Tier ${p.tier} · ${TIER_LABELS[p.tier]}` : '', p.country].filter(Boolean);
+        const second = [p.tier ? `Tier ${p.tier} · ${TIER_LABELS[p.tier]}` : '', placeName(p)].filter(Boolean);
         return `<strong>${esc(p.name)}</strong>${second.map((s) => `<span>${esc(s)}</span>`).join('')}${APPROX_SOURCES.has(p.geoSource) ? '<span>approximate location</span>' : ''}`;
       }
 
@@ -5223,18 +5364,30 @@
         const body = $('listBody');
         const scroll = body.scrollTop;
         $('listCount').textContent = `${all.length} contact${all.length === 1 ? '' : 's'}`;
+        const untiered = this.people.filter((p) => !p.tier).length;
+        const nudge = $('sortNudge');
+        nudge.hidden = !(untiered >= 5 && untiered > this.people.length / 4 && readJson('orbita-sort-nudge') !== 'off');
+        if (!nudge.hidden) nudge.innerHTML = `<span><strong>${untiered}</strong> not sorted into tiers</span><button class="chip" data-nudge="sort">Sort them</button><button class="nudge-x" data-nudge="off" aria-label="Hide this" title="Hide this">✕</button>`;
+        // A-Z gets letter headings, so a long list can be skimmed
+        const lettered = this.listSort === 'name' && !this.near && all.length > 20;
+        let letter = '';
         body.innerHTML = rows.map((p) => {
-          const sub = [p.country, ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · ');
+          const sub = [placeName(p), ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · ') || p.email || p.phone || '';
           const picked = this.selected.has(p.id);
-          return `<button class="list-row${picked ? ' selected' : ''}" data-id="${esc(p.id)}" ${this.selectMode ? `role="checkbox" aria-checked="${picked}"` : ''}>
+          let head = '';
+          const first = fold(p.name).charAt(0).toUpperCase();
+          const key = /[A-Z]/.test(first) ? first : '#';
+          if (lettered && key !== letter) { letter = key; head = `<div class="list-letter" aria-hidden="true">${key}</div>`; }
+          return `${head}<button class="list-row${picked ? ' selected' : ''}" data-id="${esc(p.id)}" ${this.selectMode ? `role="checkbox" aria-checked="${picked}"` : ''}>
             <span class="list-check" aria-hidden="true">${picked ? '✓' : ''}</span>
+            <span class="list-avatar${p.tier ? ' tiered' : ''}" style="--ring:${p.tier ? TIER_COLORS[p.tier] : 'transparent'}" ${p.tier ? `title="${esc(TIER_LABELS[p.tier])}"` : ''} aria-hidden="true">${esc(this.getInitials(p.name))}</span>
             <span class="list-main">
-              <span class="list-name">${p.tier ? `<span class="tier-dot" style="background:${TIER_COLORS[p.tier]}" title="${esc(TIER_LABELS[p.tier])}"></span>` : ''}${esc(p.name)}</span>
+              <span class="list-name">${esc(p.name)}${p.tier ? `<span class="sr-only">, ${esc(TIER_LABELS[p.tier])}</span>` : ''}</span>
               <span class="list-sub">${esc(sub)}</span>
             </span>
             <span class="list-flags">${hasCoords(p) ? '' : '<span class="list-flag">no pin</span>'}
             ${this.near && geoPrecise(p) ? `<span class="list-flag">${Math.round(haversineKm(this.near, p))} km</span>` : ''}
-            ${needsCatchUp(p) ? '<span class="list-flag due">catch up</span>' : ''}
+            ${needsCatchUp(p) && p.lastContacted ? '<span class="list-flag due">catch up</span>' : ''}
             ${bdaySoon(p, 7) ? `<span class="list-flag bday">${ico('cake')} ${birthdayLabel(nextBirthday(p).days)}</span>` : ''}</span>
           </button>`;
         }).join('') + (all.length > rows.length ? `<button class="list-more" data-list="more">Show ${Math.min(500, all.length - rows.length)} more <span>(${all.length - rows.length} not shown)</span></button>` : '') || '<div class="hint list-empty">No contacts match.</div>';
@@ -5512,7 +5665,7 @@
         const rowHtml = (p) => `<button class="cluster-row" data-id="${esc(p.id)}" data-name="${esc(fold(p.name))}">
             ${p.tier ? `<span class="tier-dot" style="background:${TIER_COLORS[p.tier]}" title="${esc(TIER_LABELS[p.tier])}"></span>` : ''}
             <span class="list-main"><span class="list-name">${esc(p.name)}</span>
-            <span class="list-sub">${esc([p.country, ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · '))}</span></span>
+            <span class="list-sub">${esc([placeName(p), ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · '))}</span></span>
             ${APPROX_SOURCES.has(p.geoSource) ? '<span class="list-flag">approx.</span>' : ''}</button>`;
         $('clusterCard').innerHTML = `
           <div class="cluster-head"><div><strong>${members.length} contact${members.length === 1 ? '' : 's'}</strong><span class="cluster-sub">${esc(top)}</span></div>
@@ -5643,6 +5796,96 @@
 
       removeHeatmap() { this.removeHeatLayer(); }
 
+      // ---------------- sort into tiers: one key per person ----------------
+      skippedTiers() { return new Set(readJson('orbita-tier-skip') || []); }
+      saveSkipped(set) { try { localStorage.setItem('orbita-tier-skip', JSON.stringify([...set])); } catch (e) { /* ignore */ } }
+
+      openSort() {
+        if (!this.people.some((p) => !p.tier)) { this.showNotification(this.people.length ? 'Everyone is already sorted' : 'Add some people first'); return; }
+        // if the only people left are ones skipped before, offer them again
+        if (!tierQueue(this.people, this.skippedTiers()).length) this.saveSkipped(new Set());
+        this.sortHistory = [];
+        this.closeContactPanel(); this.closeToolsPanel();
+        this.openModal('sortModal', 'sortBody');
+        this.renderSort();
+      }
+
+      renderSort() {
+        const skipped = this.skippedTiers();
+        const queue = tierQueue(this.people, skipped);
+        const p = queue[0];
+        this.sortId = p ? p.id : null;
+        const total = this.people.length;
+        const done = this.people.filter((x) => x.tier).length;
+        $('sortCount').textContent = `${done} of ${total} sorted`;
+        $('sortBar').style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+        const back = this.sortHistory.length ? '<button type="button" class="btn" data-sort="back" title="Backspace">← Back</button>' : '';
+        if (!p) {
+          const count = (t) => this.people.filter((x) => x.tier === t).length;
+          const left = this.people.filter((x) => !x.tier).length;
+          $('sortBody').innerHTML = `<div class="sort-done">${ico('spark')}<strong>That's everyone</strong>
+            <p>${[1, 2, 3].map((t) => `${count(t)} ${esc(TIER_LABELS[t].toLowerCase())}`).join(' · ')}${left ? ` · ${left} left unsorted` : ''}</p>
+            <p class="hint">Catch-up reminders now appear under People → Today.</p></div>
+            <div class="sort-foot">${back}<span></span><button type="button" class="btn btn-primary" data-sort="close">Done</button></div>`;
+          return;
+        }
+        const tag = (p.tags || []).find((t) => t !== 'Orbita' && t !== 'Sample' && queue.filter((x) => (x.tags || []).includes(t)).length > 2);
+        const group = tag ? queue.filter((x) => (x.tags || []).includes(tag)).length : 0;
+        const lines = [[placeName(p), (p.tags || []).filter((t) => t !== 'Orbita').join(', ')], [p.occupation, p.company], [p.phone, p.email],
+          [p.birthday ? `Birthday ${prettyBirthday(p.birthday)}` : '', p.lastContacted ? `Last contact ${agoLabel(daysSince(p.lastContacted))}` : '']]
+          .map((parts) => parts.filter(Boolean).join(' · ')).filter(Boolean);
+        $('sortBody').innerHTML = `
+          <div class="sort-card">
+            <div class="avatar-initials-large">${esc(this.getInitials(p.name))}</div>
+            <h3>${esc(p.name)}</h3>
+            ${lines.map((l) => `<p>${esc(l)}</p>`).join('')}
+            ${p.notes ? `<p class="sort-notes">${esc(p.notes.slice(0, 160))}</p>` : ''}
+          </div>
+          <div class="sort-choices">${[1, 2, 3].map((t) => `<button type="button" class="sort-choice" data-sort="${t}" style="--tier:${TIER_COLORS[t]}"><kbd>${t}</kbd><strong>${esc(TIER_LABELS[t])}</strong><span>every ${CATCH_UP_DAYS[t]} days</span></button>`).join('')}</div>
+          ${tag ? `<div class="sort-group">All ${group} tagged <strong>${esc(tag)}</strong>:${[1, 2, 3].map((t) => `<button type="button" class="chip" data-sort="tag" data-tier="${t}" data-tag="${esc(tag)}"><span class="dot" style="background:${TIER_COLORS[t]}"></span>${esc(TIER_LABELS[t])}</button>`).join('')}</div>` : ''}
+          <div class="sort-foot">${back}<span class="hint">Keys 1 2 3, S to skip</span><button type="button" class="btn" data-sort="skip" title="S">Skip →</button></div>`;
+      }
+
+      sortApply(people, tier) {
+        if (!people.length) return;
+        this.sortHistory.push({ changed: people.map((p) => [p.id, p.tier]) });
+        people.forEach((p) => { p.tier = tier; });
+        this.saveToStorage();
+        if (people.length === 1) this.syncPerson(people[0]); else this.updateMap();
+        this.renderList();
+        this.renderSort();
+      }
+
+      sortChoose(tier) { const p = this.people.find((x) => x.id === this.sortId); if (p) this.sortApply([p], tier); }
+
+      sortSkip() {
+        if (!this.sortId) return;
+        const skipped = this.skippedTiers(); skipped.add(this.sortId); this.saveSkipped(skipped);
+        this.sortHistory.push({ skipped: this.sortId });
+        this.renderSort();
+      }
+
+      sortBack() {
+        const step = this.sortHistory.pop(); if (!step) return;
+        if (step.skipped) { const skipped = this.skippedTiers(); skipped.delete(step.skipped); this.saveSkipped(skipped); }
+        else {
+          step.changed.forEach(([id, tier]) => { const p = this.people.find((x) => x.id === id); if (p) p.tier = tier; });
+          this.saveToStorage(); this.updateMap(); this.renderList();
+        }
+        this.renderSort();
+      }
+
+      onSortClick(e) {
+        const el = e.target.closest('[data-sort]');
+        if (!el) { if (e.target.id === 'sortModal' || e.target.closest('#closeSort')) this.closeModal('sortModal'); return; }
+        const act = el.dataset.sort;
+        if (act === 'skip') this.sortSkip();
+        else if (act === 'back') this.sortBack();
+        else if (act === 'close') this.closeModal('sortModal');
+        else if (act === 'tag') this.sortApply(tierQueue(this.people, this.skippedTiers()).filter((p) => (p.tags || []).includes(el.dataset.tag)), +el.dataset.tier);
+        else this.sortChoose(+act);
+      }
+
       // ---------------- contact panel ----------------
       closeContactPanel() {
         $('contactPanel').style.display = 'none';
@@ -5665,7 +5908,8 @@
           case 'birthday': {
             const n = nextBirthday(p);
             if (!n) return empty;
-            return `${esc(prettyBirthday(p.birthday))}${n.age ? ` · turns ${n.age}` : ''} · ${esc(birthdayLabel(n.days))}${n.days <= 7 ? ` ${ico('cake')}` : ''}`;
+            // a countdown only helps when it's close; "in 361 days" is noise
+            return `${esc(prettyBirthday(p.birthday))}${n.age ? ` · turns ${n.age}` : ''}${n.days <= 60 ? ` · ${esc(birthdayLabel(n.days))}` : ''}${n.days <= 7 ? ` ${ico('cake')}` : ''}`;
           }
           case 'tags': return (p.tags || []).length
             ? (p.tags).map((t) => `<span class="tag-chip">${esc(t)}</span>`).join('') : empty;
@@ -5702,13 +5946,16 @@
         const canLocate = clean(p.address) || clean(p.city);
         const site = clean(p.website);
         const siteUrl = /^https?:\/\//i.test(site) ? site : `https://${site}`;
+        const place = placeName(p);
+        const headline = [p.occupation, p.company].filter(Boolean).join(' · ');
+        const reach = this.reachLinks(p);
 
         panel.innerHTML = `
           <div class="panel-header">
             <button class="back-btn" data-action="close" title="Close">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <h3>${esc(p.name)}</h3>
+            <h3></h3>
             <button class="back-btn" data-action="edit" title="Edit in form">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
@@ -5720,17 +5967,17 @@
             <div class="profile-section">
               <div class="avatar-initials-large" style="--ring:${p.tier ? TIER_COLORS[p.tier] : 'transparent'}">${esc(this.getInitials(p.name))}</div>
               <div class="profile-info">
-                <h4 data-edit="name" tabindex="0" title="Double-click to edit">${esc(p.name)}</h4>
-                ${p.occupation ? `<p class="occupation">${esc(p.occupation)}</p>` : ''}
+                <h4 data-edit="name" tabindex="0" title="Click to edit">${esc(p.name)}</h4>
+                ${headline ? `<p class="occupation">${esc(headline)}</p>` : ''}
+                ${place ? `<p class="profile-place">${ico('pin')} ${esc(place)}</p>` : ''}
               </div>
             </div>
+            ${reach.length ? `<div class="reach-row">${reach.map((r) => `<a class="reach" data-reach="${r.label}" href="${esc(r.href)}"${r.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${ico(r.icon)}<span>${r.label}</span></a>`).join('')}</div>` : ''}
             <div class="quick-actions">
-              ${p.email ? `<a class="chip-link" href="mailto:${esc(p.email)}">${ico('mail')} Email</a>` : ''}
-              ${p.phone ? `<a class="chip-link" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ''))}">${ico('phone')} Call</a>` : ''}
-              ${site ? `<a class="chip-link" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">↗ Website</a>` : ''}
               <button class="chip-link" data-action="contacted-today" title="Log that you were in touch today">${ico('check')} Contacted</button>
               ${geoPrecise(p) ? `<button class="chip-link" data-action="near" title="Who else lives near here?">${ico('compass')} Nearby</button>` : ''}
-              ${this.cloudEnabled() ? `${p.email ? `<button class="chip-link" data-action="chat">${ico('chat')} Chat</button>` : ''}<button class="chip-link" data-action="memory-new" title="Write a memory about them">${ico('pencil')} Memory</button><button class="chip-link" data-action="memory-list" title="Memories that mention them">${ico('book')} Memories</button>` : ''}
+              ${site ? `<a class="chip-link" href="${esc(siteUrl)}" target="_blank" rel="noopener noreferrer">↗ Website</a>` : ''}
+              ${this.tgSignedIn() ? `${p.email ? `<button class="chip-link" data-action="chat">${ico('chat')} Chat</button>` : ''}<button class="chip-link" data-action="memory-new" title="Write a memory about them">${ico('pencil')} New memory</button><button class="chip-link" data-action="memory-list" title="Memories that mention them">${ico('book')} Past memories</button>` : ''}
             </div>
             <div class="tier-buttons" role="group" aria-label="Tier">
               ${[1, 2, 3].map((t) => `<button class="tier-btn${p.tier === t ? ' active' : ''}" data-action="tier" data-tier="${t}" style="--tier:${TIER_COLORS[t]};--tier-ink:${TIER_INK[t]}" aria-pressed="${p.tier === t}">${esc(TIER_LABELS[t])}</button>`).join('')}
@@ -5739,21 +5986,21 @@
               ${rows.map(([key, label]) => `
                 <div class="detail-row">
                   <span class="detail-label">${label}</span>
-                  <span class="detail-value" data-edit="${key}" tabindex="0" title="Double-click to edit">${this.fieldHtml(p, key)}</span>
+                  <span class="detail-value" data-edit="${key}" tabindex="0" title="Click to edit">${this.fieldHtml(p, key)}</span>
                 </div>`).join('')}
               ${(p.altEmails.length || p.altPhones.length) ? `
                 <div class="detail-row"><span class="detail-label">Also</span>
                 <span class="detail-value">${esc([...p.altEmails, ...p.altPhones].join(', '))}</span></div>` : ''}
               <div class="detail-row">
                 <span class="detail-label">Location</span>
-                <span class="detail-value">${hasCoords(p)
-                  ? `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}${sourceLabel ? `<br><span class="${approx ? 'approx-note' : 'src-note'}">${esc(sourceLabel)}${approx ? ' · approximate' : ''}</span>` : ''}`
+                <span class="detail-value"${hasCoords(p) ? ` title="${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}"` : ''}>${hasCoords(p)
+                  ? `${esc(place || `${p.lat.toFixed(2)}, ${p.lng.toFixed(2)}`)}${sourceLabel ? `<br><span class="${approx ? 'approx-note' : 'src-note'}">${esc(sourceLabel)}${approx ? ' · approximate' : ''}</span>` : ''}`
                   : '<span class="empty-val">not on map</span>'}</span>
               </div>
             </div>
             ${emptyRows.length ? `<div class="add-fields"><span class="add-label">Add</span>${emptyRows.map(([key, label]) =>
               `<button class="add-chip" data-action="add-field" data-field="${key}">+ ${label}</button>`).join('')}</div>` : ''}
-            ${rows.length ? '<p class="edit-hint">Double-click a value to edit it.</p>' : ''}
+            ${rows.length ? '<p class="edit-hint">Click any value to edit it.</p>' : ''}
             <div class="loc-actions">
               ${hasCoords(p) ? `<button class="btn" data-action="zoom-to">${ico('search')} Zoom to pin</button>` : ''}
               <button class="btn" data-action="place">${ico('pin')} ${hasCoords(p) ? 'Move pin' : 'Place on map'}</button>
@@ -5766,9 +6013,39 @@
         if (content && prevScroll) content.scrollTop = prevScroll;
       }
 
+      // ways to get in touch, most useful first
+      reachLinks(p) {
+        const links = [];
+        const tel = clean(p.phone).replace(/[^\d+]/g, '');
+        const wa = waNumber(p);
+        if (wa) links.push({ label: 'WhatsApp', icon: 'chat', href: `https://wa.me/${wa}`, external: true });
+        if (tel) links.push({ label: 'Call', icon: 'phone', href: `tel:${tel}` });
+        if (tel && !isLandline(p)) links.push({ label: 'Text', icon: 'text', href: `sms:${tel}` });
+        if (p.email) links.push({ label: 'Email', icon: 'mail', href: `mailto:${p.email}` });
+        return links;
+      }
+
+      // after opening WhatsApp, the dialer or mail: one tap logs it, so reminders stay honest
+      askReached(p) {
+        if (!p || p.lastContacted === todayStr()) return;
+        this.showNotification(`Got in touch with ${p.name.split(' ')[0]}?`, {
+          actionLabel: 'Yes, log it', duration: 30000,
+          onAction: () => {
+            this.withUndo(`Logged contact with ${p.name}`, () => { const q = this.people.find((x) => x.id === p.id); if (q) q.lastContacted = todayStr(); });
+            if (this.activePanelId === p.id) this.showContactPanel(p.id, { keepScroll: true });
+          },
+        });
+      }
+
       onPanelClick(e) {
+        if (e.target.closest('[data-reach]')) { this.askReached(this.people.find((x) => x.id === this.activePanelId)); return; }
         const btn = e.target.closest('[data-action]');
-        if (!btn) return;
+        if (!btn) {
+          // a single click on a value edits it (but not when the person is selecting text to copy)
+          const field = e.target.closest('[data-edit]');
+          if (field && !e.target.closest('a, input, textarea, select') && !String(window.getSelection() || '')) this.startEdit(this.activePanelId, field.dataset.edit, field);
+          return;
+        }
         const id = this.activePanelId;
         const action = btn.dataset.action;
         if (action === 'close') this.closeContactPanel();
@@ -6006,12 +6283,75 @@
         if (!p) { this.endPlacing(); return; }
         const detail = [p.email, p.phone, ...(p.tags || []).filter((t) => t !== 'Orbita').slice(0, 2)].filter(Boolean).join(' · ');
         const total = this.placeQueue.length;
+        this.spots = this.placeSuggestions();
         $('placeBar').innerHTML = `
-          ${this.placeSingle ? '' : `<span class="place-count">${this.placeIndex + 1} / ${total}</span>`}
-          <span class="place-text">${this.placeSingle ? 'Click the map to place' : 'Click the map for'} <strong>${esc(p.name)}</strong>
-            <span class="place-sub">${esc(detail || 'Zoom in first for a precise spot')}</span></span>
-          ${this.placeSingle ? '' : '<button data-act="skip">Skip</button>'}
-          <button data-act="stop">${this.placeSingle ? 'Cancel' : 'Done'}</button>`;
+          <div class="place-top">
+            ${this.placeSingle ? '' : `<span class="place-count">${this.placeIndex + 1} / ${total}</span>`}
+            <span class="place-text">Where is <strong>${esc(p.name)}</strong>?<span class="place-sub">${esc(detail)}</span></span>
+            ${this.placeSingle ? '' : '<button type="button" data-act="skip">Skip</button>'}
+            <button type="button" data-act="stop">${this.placeSingle ? 'Cancel' : 'Done'}</button>
+          </div>
+          <form class="place-form" autocomplete="off">
+            <input id="placeInput" type="text" placeholder="Type a town or city, then Enter" aria-label="Town or city for ${esc(p.name)}">
+            <button type="submit">Pin</button>
+          </form>
+          ${this.spots.length ? `<div class="place-spots">${this.spots.map((x, i) => `<button type="button" data-act="spot" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>` : ''}
+          <div class="place-msg" id="placeMsg" role="status">Or click the map at the exact spot.</div>`;
+        if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) $('placeInput').focus({ preventScroll: true });
+      }
+
+      // one-click places: what you used last, topped up with the towns most of your people are already in
+      placeSuggestions() {
+        const spots = (readJson('orbita-recent-places') || []).slice(0, 5);
+        const towns = new Map();
+        this.people.forEach((p) => {
+          const city = clean(p.city);
+          if (!city || !hasCoords(p) || !geoPrecise(p)) return;
+          const t = towns.get(fold(city)) || { label: city, lat: p.lat, lng: p.lng, country: p.country, n: 0 };
+          t.n++; towns.set(fold(city), t);
+        });
+        [...towns.values()].sort((a, b) => b.n - a.n).forEach((t) => {
+          if (spots.length < 5 && !spots.some((x) => fold(x.label) === fold(t.label))) spots.push(t);
+        });
+        return spots;
+      }
+
+      async placeByName(text) {
+        const q = clean(text);
+        if (!q || !this.placingContactId) return;
+        const id = this.placingContactId;
+        const input = $('placeInput');
+        input.disabled = true; $('placeMsg').textContent = 'Looking that up…';
+        let hit = null; let offline = false;
+        try { hit = await this.geocode(q); } catch (err) { offline = true; }
+        if (this.placingContactId !== id) return; // skipped or closed while we were looking
+        if (!hit) {
+          input.disabled = false; input.focus(); input.select();
+          $('placeMsg').textContent = offline ? "Couldn't reach the place search. Try again, or click the map." : "Couldn't find that. Try “Town, Country”, or click the map.";
+          return;
+        }
+        const typed = q.split(',')[0].trim();
+        this.applyPlace({ label: hit.city || typed.charAt(0).toUpperCase() + typed.slice(1), lat: hit.lat, lng: hit.lng, country: hit.country });
+      }
+
+      applyPlace(spot) {
+        const p = this.people.find((x) => x.id === this.placingContactId);
+        if (!p) { this.endPlacing(); return; }
+        p.lat = spot.lat; p.lng = spot.lng; p.geoSource = 'geocoded';
+        p.city = spot.label;
+        if (spot.country) p.country = spot.country;
+        const recent = [{ label: spot.label, lat: spot.lat, lng: spot.lng, country: spot.country },
+          ...(readJson('orbita-recent-places') || []).filter((x) => fold(x.label) !== fold(spot.label))].slice(0, 5);
+        try { localStorage.setItem('orbita-recent-places', JSON.stringify(recent)); } catch (e) { /* ignore */ }
+        this.afterPlaced(p);
+      }
+
+      afterPlaced(p) {
+        this.placePlaced++;
+        this.saveToStorage();
+        this.syncPerson(p);
+        if (this.placeSingle) { this.showNotification(`Placed ${p.name}`); this.endPlacing(); }
+        else this.advancePlacing(1);
       }
 
       endPlacing() {
@@ -6029,11 +6369,7 @@
         const p = this.people.find((x) => x.id === this.placingContactId);
         if (!p) { this.endPlacing(); return; }
         p.lat = latlng.lat; p.lng = latlng.lng; p.geoSource = 'manual';
-        this.placePlaced++;
-        this.saveToStorage();
-        this.syncPerson(p);
-        if (this.placeSingle) { this.showNotification(`Placed ${p.name}`); this.endPlacing(); }
-        else this.advancePlacing(1);
+        this.afterPlaced(p);
       }
 
       geocode(query) {
@@ -6041,10 +6377,12 @@
           const wait = Math.max(0, 1100 - (Date.now() - this.lastGeocodeAt)); // Nominatim: max 1 request/second
           if (wait) await sleep(wait);
           this.lastGeocodeAt = Date.now();
-          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q=${encodeURIComponent(query)}`);
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&accept-language=en&q=${encodeURIComponent(query)}`);
           if (!res.ok) throw new Error(`Geocoder returned HTTP ${res.status}`);
           const data = await res.json();
-          return data[0] ? { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) } : null;
+          if (!data[0]) return null;
+          const a = data[0].address || {};
+          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), country: a.country || null, city: a.city || a.town || a.village || a.municipality || null };
         };
         const job = this.geocodeChain.then(run, run);
         this.geocodeChain = job.catch(() => {});

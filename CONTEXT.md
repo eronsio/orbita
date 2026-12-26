@@ -56,7 +56,7 @@ Auto / Light / Dark (More -> App -> Theme), remembered in `orbita-theme`. A tiny
 - Left toolbar: Pointer and the Table icon (contact list) work; Text/Shapes/Pen are disabled placeholders.
 - List drawer: Select mode gives bulk tier / add-remove tag / delete (shift-click selects a range).
 - "Place unpinned" walks through contacts with no pin; click the map for each (Skip / Done / Esc).
-- Panel: tier buttons, double-click any value to edit, "Move pin", "Find from address".
+- Panel: tier buttons, click any value to edit, "Move pin", "Find from address".
 - Modals trap focus and restore it on close; Escape closes the topmost thing.
 
 ## History
@@ -94,6 +94,15 @@ Five labelled destinations, always visible: **Map · People · Journal · Chats 
 - **Near me** (`this.near`, `setNear`/`clearNear`, pure `haversineKm`/`geoPrecise`/`nearbyPeople`): the 🧭 chip in Everyone, or "Who is near me?" in Today, or **🧭 Nearby** on a contact card. A place is looked up with the same Nominatim geocoder, or "📍 Me" uses the browser location. It filters map + list to people within 10-500 km, draws a dashed circle (`nearLayer` is an `L.featureGroup`: LayerGroup has no `getBounds`), flies the map there (an explicit request, so allowed), and the default list order becomes "longest since contact". **Only precise pins count** (`geoPrecise` excludes country/phone/email-domain/region guesses) and the banner says how many rough ones were left out.
 - **Photos** (`supabase/orbita_together.sql`: table `orbita_entry_photos`, `orbita_add_photo`, `orbita_delete_photo`, `orbita_photo_quota`): stored in the database as JPEG data URLs, a 320 px thumbnail (<= 80k chars) and a 1280 px copy (<= 1.2M chars), resized in the browser (`processPhoto`, `shrinkImage`; EXIF rotation via `createImageBitmap`). Up to 6 per memory, about 90 MB per person (`orbita_photo_quota()`), same visibility as the memory (RLS via `orbita_can_see_entry`). `orbita_journal` returns only photo ids and sizes; thumbnails are fetched lazily in batches of 12 (`tgLoadThumbs`, `photoCache`) and the full copy only when opened in the viewer (`#lightbox`, arrow keys, Esc). Not end-to-end encrypted, like the rest of Together.
 - **Interface polish rules:** one width/look for panels, ✕ icon close buttons, panels/dialogs/toasts ease in (respecting reduced motion), identical toasts don't stack, the contact card's actions are an even grid, and the header's right side is just the primary **+ Add Contact** button. The orbita preview server now uses port **8790** (8766 is taken by the Planner app).
+
+## Sorting, reaching out, places (round 12, desktop web focus)
+- **Sort into tiers** (`#sortModal`, `openSort`/`renderSort`, pure `tierQueue`): one person at a time, keys 1/2/3, S or → skips, Backspace or ← undoes, Esc closes; "All N tagged X" does a whole tag at once. Skips live in `orbita-tier-skip` and are offered again once nobody else is left. Entry points: Today, a dismissable strip in Everyone, More → Tidy up, the palette. Without tiers, reminders do nothing, which is why this exists.
+- **Today** now has two sections for tiered people: **Catch up** (overdue since a real `lastContacted`) and **Say hello** (never logged: 3 a day, closest tier first, stable for the day). Only the first counts in the badge, so sorting 200 people doesn't create 200 debts.
+- **Reaching out** (`reachLinks`, pure `waNumber`/`isLandline`): WhatsApp, Call, Text, Email on the card; the first of these on Today rows. Afterwards a toast offers to log the contact. WhatsApp is hidden when a number is ambiguous (no "+" and contradicting the country) or a Spanish landline.
+- **Place names, not coordinates** (`placeName`, `METRO_NAMES` built from the area-code table's order: keep `US_METROS`/`ES_METROS` in step with it). Used in lists, search and the card; coordinates are in the card row's tooltip.
+- **Placing by name:** the place bar takes a town (Nominatim, with address details for city/country) and remembers recent ones as one-click chips; clicking the map still works.
+- **Basemaps:** native Esri light and dark canvas tiles, swapped by `useBasemap()` with the theme. The CSS inversion only applies to the OSM fallback (`.osm-fallback`).
+- **Layout:** one add button (the +), zoom buttons bottom right (mouse only), the Heatmap pill top right. Card values edit on a single click.
 
 ## Polish and hardening (round 10-11)
 - **Command palette** (`Cmd/Ctrl+K`, or the ⌘K hint in the search box): `paletteActions()` (commands, hidden when they don't apply, e.g. no account) + people matched by `scoreMatch` (accent-insensitive; exact > prefix > word start > inside > letters in order). Digits **1-5** jump to Map/People/Journal/Chats/More, `/` focuses search, `?` lists shortcuts, Esc closes. None of these fire while you're typing or a dialog is open.
